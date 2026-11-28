@@ -4,7 +4,7 @@
 // combobox over a listbox. It complements the normal navigation; every
 // destination here is also reachable without it.
 import { getCollection } from 'astro:content';
-import { navLinks } from '../data/nav';
+import { mainNav, moreNav, extraNav } from '../data/nav';
 import { byOrder } from '../data/links';
 const base = import.meta.env.BASE_URL;
 const projects = (await getCollection('projects')).sort(byOrder);
@@ -19,8 +19,7 @@ interface Item {
   keys: string;
 }
 const items: Item[] = [
-  { group: 'Go to', label: 'Home', hint: 'Start of the site', href: base, keys: 'home start index' },
-  ...navLinks(base).map((l) => ({ group: 'Go to', label: l.label, hint: l.hint, href: l.href, keys: `${l.label} ${l.hint}` })),
+  ...[...mainNav(base), ...moreNav(base), ...extraNav(base)].map((l) => ({ group: 'Go to', label: l.label, hint: l.hint, href: l.href, keys: `${l.label} ${l.hint}` })),
   ...projects.map((p) => ({
     group: 'Projects',
     label: p.data.title,

@@ -1,0 +1,225 @@
+---
+// A full-width band of the languages and tools behind the projects on this
+// site, gliding left on its own (no scrolling needed). Logos from simple-icons
+// in their brand colours, with names, so it reads as information, not wallpaper.
+//
+// Accessibility: the moving copy is hidden from assistive tech; a plain list
+// carries the names. Moving content has a pause button (WCAG 2.2.2), pauses
+// on hover and keyboard focus, and stands still in Reduced motion.
+import * as icons from 'simple-icons';
+
+type Icon = { path: string; title: string; hex: string };
+const pick = (k: string) => (icons as unknown as Record<string, Icon>)[k];
+
+// Order mixes languages, frameworks, data and tools so neighbours differ.
+// Two rows, each mixing languages, frameworks, data and tools so neighbours
+// differ. The set is the one from the site's original backdrop, plus a few
+// tools the project records show (HTML/CSS, Bash, JWT, Vercel, pnpm, C#).
+const rows = [
+  [
+    'siRust', 'siTypescript', 'siReact', 'siNextdotjs', 'siPostgresql', 'siTauri', 'siPython', 'siDocker',
+    'siAstro', 'siJavascript', 'siNodedotjs', 'siLinux', 'siSqlite', 'siTailwindcss', 'csharp', 'siStripe',
+    'siDiscord', 'siVite', 'siPrisma', 'siRedis', 'siKalilinux', 'siTryhackme', 'siHackthebox', 'siGit',
+    'siHtml5', 'siCss', 'siGnubash', 'siVercel', 'siJsonwebtokens',
+  ],
+  [
+    'siCplusplus', 'siMysql', 'siMongodb', 'siKubernetes', 'siBlender', 'siNginx', 'siGo', 'siPhp',
+    'siExpress', 'siFastify', 'siGithub', 'siGitlab', 'siLaravel', 'siDjango', 'siFlask', 'siSupabase',
+    'siFirebase', 'siDebian', 'siUbuntu', 'siArchlinux', 'siWireshark', 'siBurpsuite', 'siOwasp', 'siK6',
+    'siDiscourse', 'siStackoverflow', 'siDevdotto', 'siOpenjdk', 'siPnpm',
+  ],
+];
+
+// Relative luminance, to keep every logo visible on both themes: brand
+// colours too dark for the night theme (or too pale for the day theme)
+// fall back to the text colour.
+const lum = (hex: string) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const toItem = (k: string) => {
+  if (k === 'csharp') return { k, title: 'C#', hex: '9B4F96', path: null as string | null };
+  const i = pick(k);
+  return { k, title: i.title, hex: i.hex, path: i.path };
+};
+const withColour = (it: ReturnType<typeof toItem>) => ({
+  ...it,
+  onDark: lum(it.hex) > 0.12 ? `#${it.hex}` : 'var(--text)',
+  onLight: lum(it.hex) < 0.6 ? `#${it.hex}` : 'var(--text)',
+});
+const itemRows = rows.map((r) => r.map(toItem).map(withColour));
+const items = itemRows.flat();
+---
+
+<section class="ls" aria-labelledby="ls-title" data-logo-stripe>
+  <h2 id="ls-title" class="sr-only">Languages and tools I've used</h2>
+  <ul class="sr-only">
+    {items.map((it) => <li>{it.title}</li>)}
+  </ul>
+  {
+    itemRows.map((row, r) => (
+      <div class:list={['ls-viewport', { 'ls-reverse': r === 1 }]} aria-hidden="true">
+        {[0, 1].map(() => (
+          <ul class="ls-track">
+            {row.map((it) => (
+              <li class="ls-item" style={`--c-dark:${it.onDark};--c-light:${it.onLight}`}>
+                <svg viewBox="0 0 24 24" width="30" height="30">
+                  {it.path ? (
+                    <path d={it.path} />
+                  ) : (
+                    <>
+                      <path d="M12 1.2 21.4 6.6v10.8L12 22.8 2.6 17.4V6.6z" />
+                      <text x="12" y="15.4" text-anchor="middle" font-size="8.4" font-weight="800" font-family="Arial, sans-serif" fill="#fff">
+                        C#
+                      </text>
+                    </>
+                  )}
+                </svg>
+                <span>{it.title}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    ))
+  }
+  <button class="ls-pause" type="button" aria-pressed="false" data-ls-pause>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"></path><path class="i-play" d="M8 5.5v13l11-6.5z"></path></svg>
+    <span class="sr-only">Pause the moving logos</span>
+  </button>
+</section>
+
+<style>
+  .ls {
+    position: relative;
+    padding-block: clamp(18px, 2.4vw, 28px);
+    border-block: 1px solid var(--line);
+    background: rgb(var(--fg-rgb) / 0.025);
+  }
+  .ls-viewport {
+    display: flex;
+    padding-block: 6px;
+    overflow: hidden;
+    /* Fade both edges so logos arrive and leave softly. */
+    -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .ls-track {
+    display: flex;
+    flex: none;
+    gap: 14px;
+    margin: 0;
+    padding: 0 7px;
+    list-style: none;
+  }
+  .ls-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px 12px 14px;
+    border-radius: 999px;
+    background: rgb(var(--fg-rgb) / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.09);
+    white-space: nowrap;
+  }
+  .ls-item svg {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    fill: var(--c-dark);
+  }
+  :global([data-theme='light']) .ls-item svg {
+    fill: var(--c-light);
+  }
+  .ls-item span {
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    color: var(--text-strong);
+  }
+
+  /* Two identical tracks slide one track-width left, then loop seamlessly. */
+  :global(.motion-ok) .ls-track {
+    animation: ls-slide 80s linear infinite;
+  }
+  /* Second row runs the other way, a little slower, so the band feels alive. */
+  :global(.motion-ok) .ls-reverse .ls-track {
+    animation-duration: 95s;
+    animation-direction: reverse;
+  }
+  .ls:hover .ls-track,
+  .ls:focus-within .ls-track,
+  .ls[data-paused='true'] .ls-track {
+    animation-play-state: paused;
+  }
+  @keyframes ls-slide {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  /* Reduced motion: still, and the band can be scrolled sideways instead. */
+  :global(html:not(.motion-ok)) .ls-viewport {
+    overflow-x: auto;
+  }
+  :global(html:not(.motion-ok)) .ls-track + .ls-track,
+  :global(html:not(.motion-ok)) .ls-pause {
+    display: none;
+  }
+
+  .ls-pause {
+    position: absolute;
+    right: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(var(--bg-rgb) / 0.86);
+    box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.2);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ls-pause:hover {
+    background: rgb(var(--bg-rgb) / 1);
+  }
+  .ls-pause:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .ls-pause svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ls-pause .i-play {
+    display: none;
+    fill: currentColor;
+    stroke: none;
+  }
+  .ls-pause[aria-pressed='true'] .i-pause {
+    display: none;
+  }
+  .ls-pause[aria-pressed='true'] .i-play {
+    display: block;
+  }
+</style>
+
+<script>
+  // Pause button: delegated so it keeps working across page swaps.
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ls-pause]');
+    if (!btn) return;
+    const stripe = btn.closest<HTMLElement>('[data-logo-stripe]');
+    const paused = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(paused));
+    if (stripe) stripe.dataset.paused = String(paused);
+  });
+</script>

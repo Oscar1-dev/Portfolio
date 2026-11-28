@@ -19,7 +19,8 @@ const exe =
   process.env.CHROME_PATH ??
   ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find((p) => fs.existsSync(p));
 
-const PAGES = ['', 'projects/', 'projects/kush/', 'projects/feedback/', 'projects/nops-cyber-intelligence/', 'credentials/', 'learning-log/', 'about/'];
+// Single page: About, Cybersecurity and Projects are sections of the homepage now.
+const PAGES = ['', 'projects/kush/', 'projects/disc/', 'learning-log/'];
 const report = { base: BASE, date: new Date().toISOString(), checks: [], axe: {}, failures: 0 };
 const check = (name, pass, detail = '') => {
   report.checks.push({ name, pass: !!pass, detail: String(detail).slice(0, 600) });
@@ -29,20 +30,23 @@ const check = (name, pass, detail = '') => {
 
 const browser = await puppeteer.launch({ executablePath: exe, headless: 'new', args: ['--autoplay-policy=no-user-gesture-required', '--hide-scrollbars'] });
 
-async function open(route, { w = 1440, h = 900, theme, motion, media = [], mobile = false } = {}) {
+async function open(route, { w = 1440, h = 900, theme, motion, media = [], mobile = false, boot = false } = {}) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
   if (media.length) await page.emulateMediaFeatures(media);
   await page.evaluateOnNewDocument(
-    (t, m) => {
+    (t, m, b) => {
       try {
         if (t) localStorage.setItem('theme', t);
         if (m) localStorage.setItem('motion', m);
+        // The boot intro plays once per session; skip it unless a test asks.
+        if (!b) sessionStorage.setItem('boot-seen', '1');
       } catch {}
     },
     theme,
     motion,
+    boot,
   );
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -148,12 +152,17 @@ for (const route of PAGES) {
     await page.keyboard.press('Tab');
     const r = await page.evaluate(() => {
       const el = document.activeElement;
-      if (!el || el === document.body) return null;
+      // Astro's dev toolbar exists only on the dev server, never in a build.
+      if (!el || el === document.body || el.tagName === 'ASTRO-DEV-TOOLBAR') return null;
       const b = el.getBoundingClientRect();
       const s = getComputedStyle(el);
       const header = document.querySelector('.site-header-inner').getBoundingClientRect();
       const inHeader = !!el.closest('.site-header');
-      return { tag: el.tagName, text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30), outline: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2, obscured: !inHeader && b.bottom > 0 && b.top < header.bottom - 2 && b.bottom <= header.bottom + 2, offscreen: b.bottom < 0 || b.top > innerHeight };
+      // Obscured = under the header's area AND the header is what's actually drawn there (hit test).
+      const underHeader = !inHeader && b.bottom > 0 && b.top < header.bottom - 2 && b.bottom <= header.bottom + 2;
+      const hit = underHeader ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null;
+      const obscured = underHeader && !!hit && !el.contains(hit) && !!hit.closest('.site-header');
+      return { tag: el.tagName, text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30), outline: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2, obscured, offscreen: b.bottom < 0 || b.top > innerHeight };
     });
     if (r && (!r.outline || r.obscured || r.offscreen)) bad.push(JSON.stringify(r));
   }
@@ -165,7 +174,7 @@ for (const route of PAGES) {
   await page.keyboard.up('Control');
   await settle(page, 300);
   check('Ctrl+K opens the palette with focus in the search field', await page.evaluate(() => document.querySelector('[data-palette]').open && document.activeElement.id === 'palette-input'));
-  await page.keyboard.type('rust');
+  await page.keyboard.type('next');
   await settle(page, 200);
   const res = await page.evaluate(() => ({ n: document.querySelectorAll('[role=option]:not([hidden])').length, active: document.querySelector('#palette-input').getAttribute('aria-activedescendant'), status: document.querySelector('[data-palette-status]').textContent }));
   check('palette filters and announces results', res.n > 0 && res.n < 12 && res.active && /result/.test(res.status), JSON.stringify(res));
@@ -173,74 +182,105 @@ for (const route of PAGES) {
   await settle(page, 200);
   check('Esc closes the palette', await page.evaluate(() => !document.querySelector('[data-palette]').open));
   await page.click('[data-palette-open]');
-  await page.keyboard.type('feedback');
+  await page.keyboard.type('business platform');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => location.pathname.includes('/projects/feedback'), { timeout: 8000 }).catch(() => {});
-  check('palette Enter navigates to the project', (await page.url()).includes('/projects/feedback/'), await page.url());
+  await page.waitForFunction(() => location.pathname.includes('/projects/kush'), { timeout: 8000 }).catch(() => {});
+  check('palette Enter navigates to the project', (await page.url()).includes('/projects/kush/'), await page.url());
   await ctx.close();
 }
 {
   const { page, ctx } = await open('', { w: 390, h: 844, motion: 'reduced', mobile: true });
-  await page.click('[data-menu-toggle]');
+  await page.click('[data-sheet-btn]');
   await settle(page, 900);
-  const m = await page.evaluate(() => ({ open: document.querySelector('[data-menu]').dataset.open, expanded: document.querySelector('[data-menu-toggle]').getAttribute('aria-expanded'), focusInMenu: !!document.activeElement.closest('[data-menu]'), inert: document.querySelector('main').inert, links: document.querySelectorAll('[data-menu] a').length }));
-  check('mobile menu opens, moves focus in, makes the page inert', m.open === 'true' && m.expanded === 'true' && m.focusInMenu && m.inert && m.links >= 7, JSON.stringify(m));
+  const m = await page.evaluate(() => ({ open: !document.querySelector('[data-sheet]').hidden, expanded: document.querySelector('[data-sheet-btn]').getAttribute('aria-expanded'), focusInMenu: !!document.activeElement.closest('[data-sheet]'), inert: document.querySelector('main').inert, links: document.querySelectorAll('[data-sheet] a').length }));
+  check('mobile menu opens, moves focus in, makes the page inert', m.open && m.expanded === 'true' && m.focusInMenu && m.inert && m.links >= 5, JSON.stringify(m));
   if (SHOTS) await page.screenshot({ path: path.join(OUT, 'mobile-menu.png') });
   await page.keyboard.press('Escape');
   await settle(page, 300);
-  const c = await page.evaluate(() => ({ open: document.querySelector('[data-menu]').dataset.open, focusOnToggle: document.activeElement.matches('[data-menu-toggle]'), inert: document.querySelector('main').inert }));
-  check('Esc closes the menu and returns focus to its button', c.open === 'false' && c.focusOnToggle && !c.inert, JSON.stringify(c));
+  const c = await page.evaluate(() => ({ open: !document.querySelector('[data-sheet]').hidden, focusOnToggle: document.activeElement.matches('[data-sheet-btn]'), inert: document.querySelector('main').inert }));
+  check('Esc closes the menu and returns focus to its button', !c.open && c.focusOnToggle && !c.inert, JSON.stringify(c));
+  await ctx.close();
+}
+{
+  // Projects dropdown: keyboard-operable disclosure.
+  const { page, ctx } = await open('', { w: 1280, h: 800, motion: 'reduced' });
+  await page.focus('[data-drop-btn]');
+  await page.keyboard.press('Enter');
+  await settle(page, 300);
+  const d = await page.evaluate(() => ({ open: !document.querySelector('[data-drop-panel]').hidden, expanded: document.querySelector('[data-drop-btn]').getAttribute('aria-expanded'), links: document.querySelectorAll('[data-drop-panel] a').length }));
+  check('Projects dropdown opens from the keyboard', d.open && d.expanded === 'true' && d.links >= 2, JSON.stringify(d));
+  await page.keyboard.press('Escape');
+  await settle(page, 200);
+  const e = await page.evaluate(() => ({ open: !document.querySelector('[data-drop-panel]').hidden, focusOnButton: document.activeElement.matches('[data-drop-btn]') }));
+  check('Esc closes the dropdown and returns focus to its button', !e.open && e.focusOnButton, JSON.stringify(e));
   await ctx.close();
 }
 
-// ------------------------------------------------------------ 4. preferences, hero stage, animated cards
+// ------------------------------------------------------------ boot intro
+{
+  const { page, ctx } = await open('', { boot: true });
+  const shown = await page.evaluate(() => !document.querySelector('[data-boot]').hidden);
+  await settle(page, 3200);
+  const after = await page.evaluate(() => ({ hidden: document.querySelector('[data-boot]').hidden, booting: document.documentElement.dataset.booting ?? null }));
+  check('boot intro plays on the first visit and clears itself', shown && after.hidden && after.booting === null, JSON.stringify({ shown, ...after }));
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open('', { boot: true, motion: 'reduced' });
+  const shown = await page.evaluate(() => !document.querySelector('[data-boot]').hidden);
+  check('boot intro never shows in Reduced motion', !shown);
+  await ctx.close();
+}
+
+// ------------------------------------------------------------ 4. homepage, preferences
 {
   const { page, ctx } = await open('', { media: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   await settle(page, 1500);
-  const h = await page.evaluate(() => ({ links: document.querySelectorAll('.ring a').length, ticker: document.querySelectorAll('.ticker a').length, imgs: document.querySelector('.ring img').naturalWidth > 0, paused: document.querySelector('[data-orbit]').dataset.paused, theme: document.documentElement.dataset.theme, motion: document.documentElement.dataset.motion }));
-  check('hero ring: four project panels and four matching links, moving by default', h.links === 4 && h.ticker === 4 && h.imgs && h.paused === 'false', JSON.stringify(h));
-  check('default with no saved choice: dark theme, full motion', h.theme === 'dark' && h.motion === 'full');
-  const turn = await page.evaluate(async () => {
-    const hero = document.querySelector('.hero');
-    const read = () => parseFloat(getComputedStyle(hero).getPropertyValue('--p'));
-    const p0 = read();
-    scrollTo(0, innerHeight);
-    await new Promise((r) => setTimeout(r, 400));
-    const p1 = read();
-    scrollTo(0, 0);
-    await new Promise((r) => setTimeout(r, 400));
-    return { p0, p1, back: read() };
+  // DISC sits below the film and its screenshots lazy-load: bring it into view first.
+  await page.evaluate(() => document.getElementById('dh-title').scrollIntoView());
+  await page.waitForFunction(() => [...document.querySelectorAll('main > section')[1].querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0), { timeout: 8000 }).catch(() => {});
+  await page.evaluate(() => scrollTo(0, 0));
+  await settle(page, 400);
+  const h = await page.evaluate(() => {
+    const [film, disc] = document.querySelectorAll('main > section');
+    const imgs = [...disc.querySelectorAll('img')];
+    return {
+      filmFirst: film.hasAttribute('data-film'),
+      filmFrame: !!film.querySelector('img.film-poster') && film.querySelector('img.film-poster').naturalWidth > 0,
+      discSecond: disc.getAttribute('aria-labelledby') === 'dh-title' && /every reader/.test(disc.querySelector('#dh-title').textContent),
+      h1: document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim(),
+      caseStudy: !!disc.querySelector('a[href$="/projects/disc/"]'),
+      imgs: imgs.length,
+      loaded: imgs.every((i) => i.complete && i.naturalWidth > 0),
+      selected: document.querySelectorAll('#projects .sw-card[href*="/projects/"]').length,
+      kush: !!document.querySelector('#projects .sw-card[href$="/projects/kush/"]'),
+      theme: document.documentElement.dataset.theme,
+      motion: document.documentElement.dataset.motion,
+    };
   });
-  check('scrolling turns the ring and scrolling back reverses it', turn.p0 < 0.05 && turn.p1 > 0.3 && turn.back < 0.05, JSON.stringify(turn));
-  await page.click('[data-orbit-toggle]');
-  const p = await page.evaluate(() => ({ paused: document.querySelector('[data-orbit]').dataset.paused, pressed: document.querySelector('[data-orbit-toggle]').getAttribute('aria-pressed'), label: document.querySelector('[data-orbit-toggle] [data-label]').textContent, anim: getComputedStyle(document.querySelector('.orbit-sway')).animationName }));
-  check('hero pause control stops the ring and relabels itself', p.paused === 'true' && p.pressed === 'true' && /^Play/.test(p.label) && p.anim === 'none', JSON.stringify(p));
-  // Animated card: the play button starts the walk-through and says so
-  const cards = await page.evaluate(() => document.querySelectorAll('[data-flowcard]').length);
-  await page.evaluate(() => document.querySelector('[data-flowcard] [data-flow-toggle]').scrollIntoView({ block: 'center' }));
-  await page.mouse.move(2, 2);
-  await page.focus('[data-flowcard] [data-flow-toggle]'); // keyboard focus starts it
-  await settle(page, 600);
-  const c = await page.evaluate(() => ({ live: document.querySelector('[data-flowcard]').dataset.live, pressed: document.querySelector('[data-flow-toggle]').getAttribute('aria-pressed'), label: document.querySelector('[data-flow-toggle] [data-label]').textContent, title: !!document.querySelector('[data-flowcard] h3 a[href]') }));
-  check('animated cards: three present, keyboard focus starts one and its button relabels, title is a real link', cards === 3 && c.live === 'true' && c.pressed === 'true' && /^Pause/.test(c.label) && c.title, JSON.stringify({ cards, ...c }));
-  await page.click('.header-end [data-motion-toggle]');
+  check('homepage opens on the film (first frame shows, h1 is the name), then DISC with case-study link and screenshots', h.filmFirst && h.filmFrame && h.h1 === 'Oscar Senior' && h.discSecond && h.caseStudy && h.imgs >= 2 && h.loaded, JSON.stringify(h));
+  check('showcased work below the hero: KUSH card links to its page', h.selected >= 1 && h.kush, JSON.stringify(h));
+  check('default with no saved choice: Paper (light) theme, full motion', h.theme === 'light' && h.motion === 'full');
+  await page.click('[data-prefs-btn]'); // the toggles live in the display-settings popover
+  await page.click('[data-prefs-panel] [data-motion-toggle]');
   await settle(page, 300);
   await page.reload({ waitUntil: 'networkidle2' });
   await settle(page, 800);
-  const r = await page.evaluate(() => ({ motion: document.documentElement.dataset.motion, ok: document.documentElement.classList.contains('motion-ok'), stagePaused: document.querySelector('[data-orbit]').dataset.paused, live: [...document.querySelectorAll('[data-flowcard]')].some((x) => x.dataset.live === 'true'), pressed: document.querySelector('.header-end [data-motion-toggle]').getAttribute('aria-pressed'), hidden: [...document.querySelectorAll('[data-reveal]')].filter((el) => getComputedStyle(el).opacity === '0').length }));
-  check('Reduced motion persists; stage still, no card auto-plays, nothing left hidden', r.motion === 'reduced' && !r.ok && r.stagePaused === 'true' && !r.live && r.pressed === 'true' && r.hidden === 0, JSON.stringify(r));
-  await page.click('.header-end [data-theme-toggle]');
+  const r = await page.evaluate(() => ({ motion: document.documentElement.dataset.motion, ok: document.documentElement.classList.contains('motion-ok'), pressed: document.querySelector('[data-prefs-panel] [data-motion-toggle]').getAttribute('aria-pressed'), hidden: [...document.querySelectorAll('[data-reveal]')].filter((el) => getComputedStyle(el).opacity === '0').length }));
+  check('Reduced motion persists and nothing is left hidden', r.motion === 'reduced' && !r.ok && r.pressed === 'true' && r.hidden === 0, JSON.stringify(r));
+  await page.click('[data-prefs-btn]');
+  await page.click('[data-prefs-panel] [data-theme-toggle]');
   await settle(page, 300);
   await page.reload({ waitUntil: 'networkidle2' });
   const t = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor }));
-  check('Light theme persists across reload', t.theme === 'light' && t.bg === 'rgb(241, 238, 231)', JSON.stringify(t));
+  check('Ink (dark) theme persists across reload', t.theme === 'dark' && t.bg === 'rgb(11, 11, 12)', JSON.stringify(t));
   await ctx.close();
 }
 {
   const { page, ctx } = await open('', { media: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'light' }] });
   await settle(page, 800);
-  const r = await page.evaluate(() => ({ motion: document.documentElement.dataset.motion, theme: document.documentElement.dataset.theme, stage: document.querySelector('[data-orbit]').dataset.paused }));
-  check('OS reduced-motion and light-scheme settings are honoured by default', r.motion === 'reduced' && r.theme === 'light' && r.stage === 'true', JSON.stringify(r));
+  const r = await page.evaluate(() => ({ motion: document.documentElement.dataset.motion, theme: document.documentElement.dataset.theme }));
+  check('OS reduced-motion and light-scheme settings are honoured by default', r.motion === 'reduced' && r.theme === 'light', JSON.stringify(r));
   if (SHOTS) await page.screenshot({ path: path.join(OUT, 'os-reduced-light.png') });
   await ctx.close();
 }
@@ -251,18 +291,31 @@ for (const route of PAGES) {
   await page.setJavaScriptEnabled(false);
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: 'networkidle2' });
-  const r = await page.evaluate(() => ({ h1: document.querySelector('h1')?.offsetHeight > 0, hidden: [...document.querySelectorAll('[data-reveal], [data-hero-in]')].filter((el) => getComputedStyle(el).opacity === '0').length, cards: document.querySelectorAll('[data-flowcard] h3 a').length }));
-  check('without JavaScript the hero, cards and sections are visible', r.h1 && r.hidden === 0 && r.cards === 3, JSON.stringify(r));
+  const r = await page.evaluate(() => ({ h1: document.querySelector('h1')?.offsetHeight > 0, hidden: [...document.querySelectorAll('[data-reveal], [data-hero-in]')].filter((el) => getComputedStyle(el).opacity === '0').length, cards: document.querySelectorAll('#projects .sw-card').length }));
+  check('without JavaScript the hero, cards and sections are visible', r.h1 && r.hidden === 0 && r.cards >= 1, JSON.stringify(r));
   await ctx.close();
 }
 {
-  const { page, ctx } = await open('about/', {});
+  const { page, ctx } = await open('', {});
   await walk(page);
   const r = await page.evaluate(() => {
     const clips = [...document.querySelectorAll('.clip video, [data-clip] video')];
     return { clips: clips.length, allMuted: clips.every((v) => v.muted) };
   });
-  check('About: all 43 clips are present and start muted', r.clips === 43 && r.allMuted, JSON.stringify(r));
+  check('About section: all 43 clips are present and start muted', r.clips === 43 && r.allMuted, JSON.stringify(r));
+  await ctx.close();
+}
+
+{
+  // Old page URLs now redirect to their homepage sections.
+  const { page, ctx } = await open('', { motion: 'reduced' });
+  const results = [];
+  for (const [route, hash] of [['about/', '#about'], ['credentials/', '#security'], ['projects/', '#projects']]) {
+    await page.goto(BASE + route, { waitUntil: 'networkidle2' });
+    await page.waitForFunction((h) => location.hash === h, { timeout: 6000 }, hash).catch(() => {});
+    results.push(`${route}->${new URL(page.url()).hash}`);
+  }
+  check('old About, Cybersecurity and Projects URLs land on their sections', results.join() === 'about/->#about,credentials/->#security,projects/->#projects', results.join(' '));
   await ctx.close();
 }
 
@@ -311,7 +364,7 @@ if (SHOTS) {
       await s.ctx.close();
     }
   }
-  for (const route of ['projects/', 'credentials/', 'about/', 'learning-log/', 'projects/kush/', 'missing-page/']) {
+  for (const route of ['learning-log/', 'projects/kush/', 'projects/disc/', 'missing-page/']) {
     for (const theme of ['dark', 'light']) {
       const { page, ctx } = await open(route, { theme, motion: 'reduced' });
       await walk(page);

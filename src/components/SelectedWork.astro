@@ -1,0 +1,137 @@
+---
+// Project cards for the homepage's Projects section: large real
+// screenshots, each linking to its case study. The section and heading are
+// supplied by the page.
+import type { CollectionEntry } from 'astro:content';
+import { assetPath } from '../data/asset-path';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const image = (p: CollectionEntry<'projects'>) => p.data.cover ?? p.data.logo ?? '';
+---
+
+<ul class="sw-grid">
+    {
+      projects.map((p) => (
+        <li class="sw-item" data-reveal>
+          <a class="sw-card" href={`${base}projects/${p.slug}/`}>
+            <span class="sw-frame">
+              <img src={assetPath(image(p))} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+            </span>
+            <span class="sw-meta">
+              <span class="sw-name">{p.data.title}</span>
+              <span class="sw-type">
+                {p.data.projectType} · {p.data.year}
+              </span>
+            </span>
+            {p.data.tagline || p.data.description ? <span class="sw-line">{p.data.tagline ?? p.data.description}</span> : null}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+<style>
+
+  .sw-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(28px, 4vw, 56px) clamp(20px, 3vw, 40px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sw-wide {
+    grid-column: 1 / -1;
+  }
+
+  .sw-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .sw-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+    background: var(--plate);
+    box-shadow:
+      0 0 0 1px rgb(var(--fg-rgb) / 0.1),
+      0 30px 70px -40px rgb(10 0 30 / 0.7);
+    transition: box-shadow 400ms var(--ease);
+  }
+  .sw-wide .sw-frame {
+    aspect-ratio: 21 / 10;
+  }
+  .sw-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 900ms var(--ease);
+  }
+  .sw-card:hover .sw-frame {
+    box-shadow:
+      0 0 0 1px rgb(var(--glow-a) / 0.6),
+      0 30px 70px -30px rgb(var(--glow-a) / 0.45);
+  }
+  :global(.motion-ok) .sw-card:hover .sw-frame img {
+    transform: scale(1.03);
+  }
+
+  .sw-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .sw-name {
+    font-family: var(--font-head);
+    font-weight: 650;
+    font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+    letter-spacing: -0.035em;
+    color: var(--text-strong);
+  }
+  .sw-type {
+    font-size: 0.84rem;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+  .sw-line {
+    max-width: 52em;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--text-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sw-card {
+    border-radius: 20px;
+  }
+  .sw-card:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 8px;
+  }
+
+  @media (max-width: 760px) {
+    .sw-grid {
+      grid-template-columns: 1fr;
+    }
+    .sw-wide .sw-frame {
+      aspect-ratio: 16 / 10;
+    }
+    .sw-meta {
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+</style>

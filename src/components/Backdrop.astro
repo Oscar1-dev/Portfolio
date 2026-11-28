@@ -1,180 +1,21 @@
 ---
-// The site's single background. Two things in it:
-//   1. drifting colour fields (styles in global.css, ".backdrop")
-//   2. the logos of technologies the projects on this site are built with,
-//      floating at three depths. Each bobs and turns slowly by itself; as the
-//      page scrolls the three depths slide at different speeds; they also
-//      shift a little with the pointer. Logos come from the simple-icons set.
-// Purely decorative: hidden from assistive technology, static in Reduced motion.
-import * as icons from 'simple-icons';
-const pick = (k: string) => (icons as Record<string, { path: string; title: string }>)[k];
-// Existing icon inventory is preserved; shared grid slots below keep every
-// depth aligned without collisions during pointer or scroll animation.
-// [icon, legacy x, legacy y, intrinsic size, depth]
-const items: [string, number, number, number, number][] = [
-  ['siRust', 8, 6, 120, 2],
-  ['siTypescript', 86, 10, 90, 1],
-  ['siReact', 70, 30, 150, 2],
-  ['siTauri', 18, 34, 80, 0],
-  ['siNextdotjs', 90, 46, 110, 1],
-  ['siPostgresql', 6, 54, 140, 2],
-  ['siDiscord', 46, 16, 70, 0],
-  ['siLinux', 80, 68, 130, 2],
-  ['siDocker', 30, 74, 90, 1],
-  ['siAstro', 58, 58, 70, 0],
-  ['siNodedotjs', 12, 88, 110, 1],
-  ['siPrisma', 66, 90, 84, 0],
-  ['siSqlite', 38, 46, 96, 1],
-  ['siStripe', 94, 86, 70, 0],
-  ['siVite', 50, 96, 120, 2],
-  ['siFastify', 26, 14, 64, 0],
-  ['siMongodb', 74, 4, 60, 0],
-  ['siTailwindcss', 4, 24, 76, 1],
-  ['siHackthebox', 40, 4, 110, 2],
-  ['siTryhackme', 60, 40, 120, 2],
-  ['siMysql', 22, 60, 110, 1],
-  ['siKubernetes', 88, 28, 100, 2],
-  ['siK6', 44, 82, 84, 1],
-  ['siBlender', 14, 44, 96, 0],
-  ['csharp', 82, 54, 90, 1],
-  ['siCplusplus', 34, 26, 84, 0],
-  ['siJavascript', 62, 74, 90, 2],
-  ['siGit', 0, 0, 76, 0],
-  ['siPython', 0, 0, 76, 0],
-  ['siExpress', 0, 0, 76, 0],
-  ['siRedis', 0, 0, 76, 0],
-  ['siKalilinux', 0, 0, 76, 0],
-  ['siDiscourse', 0, 0, 76, 0],
-  ['siGithub', 0, 0, 76, 0],
-  ['siGitlab', 0, 0, 76, 1],
-  ['siGo', 0, 0, 76, 2],
-  ['siPhp', 0, 0, 76, 0],
-  ['siLaravel', 0, 0, 76, 1],
-  ['siDjango', 0, 0, 76, 2],
-  ['siFlask', 0, 0, 76, 0],
-  ['siSupabase', 0, 0, 76, 1],
-  ['siFirebase', 0, 0, 76, 2],
-  ['siNginx', 0, 0, 76, 0],
-  ['siDebian', 0, 0, 76, 1],
-  ['siUbuntu', 0, 0, 76, 2],
-  ['siArchlinux', 0, 0, 76, 0],
-  ['siWireshark', 0, 0, 76, 1],
-  ['siBurpsuite', 0, 0, 76, 2],
-  ['siOwasp', 0, 0, 76, 0],
-  ['siStackoverflow', 0, 0, 76, 1],
-  ['siDevdotto', 0, 0, 76, 2],
-  ['siOpenjdk', 0, 0, 76, 0],
-];
-// Stable irregular layouts with reserved space for motion at each breakpoint.
-function scatter(width: number, height: number, gap: number) {
-  let seed = 7481;
-  const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  const points: { x: number; y: number }[] = [];
-  for (let i = 0; i < items.length; i++) {
-    for (let attempt = 0; attempt < 10000; attempt++) {
-      const point = { x: 0.07 + random() * 0.86, y: 0.035 + random() * 0.93 };
-      if (points.every(p => Math.hypot((p.x - point.x) * width, (p.y - point.y) * height) > gap)) { points.push(point); break; }
-    }
-  }
-  if (points.length !== items.length) throw new Error('Not enough room for backdrop icons');
-  return points;
-}
-const desktop = scatter(1024, 1400, 120);
-const mobile = scatter(320, 1400, 62);
-const position = (key: string) => {
-  const i = items.findIndex(item => item[0] === key);
-  return `--x:${desktop[i].x * 100}%;--y:${desktop[i].y * 100}%;--mobile-x:${mobile[i].x * 100}%;--mobile-y:${mobile[i].y * 100}%;--n:${i}`;
-};
-
+// The site's single background, fixed behind every page: the ground colour
+// with a sparse grid of tiny registration dots. Structure, not decoration:
+// it gives the page an engineered order and lets the work and the type lead.
+// (A WebGL lens that followed the pointer was tried and removed at Oscar's
+// request, 2026-11-27.) Purely decorative: hidden from assistive technology.
 ---
 
 <div class="backdrop" aria-hidden="true" transition:persist="backdrop">
-  <div class="backdrop-drift"><i></i><i></i><i></i><i></i></div>
-  <!-- grain sits under the logos so they stay white and sharp -->
-  <b></b>
-  {
-    [0, 1, 2].map((depth) => (
-      <div class={`logos logos-${depth}`}>
-        {items
-          .filter((it) => it[4] === depth)
-          .map(([k, , , size]) => (
-            <svg class="logo" viewBox="0 0 24 24" width={size} height={size} data-logo={k} style={position(k)}>
-              {k === 'csharp' ? (
-                // C# has no entry in the icon set: a hexagon badge with the name, drawn here
-                <>
-                  <path d="M12 1.2 21.4 6.6v10.800L12 22.800 2.600 17.400V6.600z" fill="none" stroke="currentColor" stroke-width="1.6" />
-                  <text x="12" y="15.400" text-anchor="middle" font-size="8.400" font-weight="800" font-family="Arial, sans-serif">C#</text>
-                </>
-              ) : (
-                <path d={pick(k).path} />
-              )}
-            </svg>
-          ))}
-      </div>
-    ))
-  }
+  <div class="bg-dots"></div>
 </div>
 
 <style is:global>
-  .logos {
+  .bg-dots {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 220vh;
-    /* pointer shift, scaled by depth (set on <html> by scripts/fx.ts) */
-    translate: calc(var(--ptr-x, 0) * var(--shift)) calc(var(--ptr-y, 0) * var(--shift));
-    transition: translate 900ms var(--ease);
-  }
-  .logos-0 { --shift: -10px; --travel: -60vh; opacity: 0.38; }
-  .logos-1 { --shift: -10px; --travel: -60vh; opacity: 0.48; }
-  .logos-2 { --shift: -10px; --travel: -60vh; opacity: 0.58; }
-  .backdrop .logo {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: clamp(36px, 5vw, 76px);
-    height: clamp(36px, 5vw, 76px);
-    translate: -50% -50%;
-    fill: #fff;
-    color: #fff;
-  }
-  [data-theme='light'] .backdrop .logo {
-    fill: rgb(var(--fg-rgb));
-    color: rgb(var(--fg-rgb));
-  }
-  [data-theme='light'] .logos {
-    opacity: 0.10;
-  }
-  .motion-ok .backdrop .logo {
-    animation: logo-float calc(11s + var(--n) * 1.7s) ease-in-out calc(var(--n) * -2.3s) infinite alternate;
-  }
-  @keyframes logo-float {
-    from {
-      transform: translateY(-5px) rotate(-4deg);
-    }
-    to {
-      transform: translateY(5px) rotate(4deg);
-    }
-  }
-  /* scroll: nearer logos travel further, so the depths separate as you move */
-  @supports (animation-timeline: scroll()) {
-    .motion-ok .logos {
-      animation: logos-travel linear both;
-      animation-timeline: scroll(root);
-    }
-    @keyframes logos-travel {
-      to {
-        transform: translateY(var(--travel));
-      }
-    }
-  }
-  @media (max-width: 700px) {
-    .logo {
-      left: var(--mobile-x);
-      top: var(--mobile-y);
-      width: 34px;
-      height: 34px;
-    }
+    inset: 0;
+    background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.5px);
+    background-size: 120px 120px;
+    background-position: center 24px;
   }
 </style>

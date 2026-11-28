@@ -1,0 +1,328 @@
+---
+// Homepage opening: Oscar's most recent work, an UNOFFICIAL redesign concept
+// of the DISC college website, made to show better accessibility standards.
+// It is not commissioned, endorsed or published by DISC; copy must always say so.
+// Real screenshots of the concept (media-src/disc/capture.mjs), framed as a
+// desktop browser with a phone in front. Facts come from the project's handover.
+import { assetPath } from '../data/asset-path';
+const base = import.meta.env.BASE_URL;
+const facts = [
+  { n: '0', l: 'axe violations across 19 pages' },
+  { n: '16px', l: 'smallest text anywhere on the site' },
+  { n: '30', l: 'pages, statically generated' },
+];
+---
+
+<section class="dh" aria-labelledby="dh-title">
+  <div class="dh-copy">
+    <p class="dh-kicker"><span class="dh-dot" aria-hidden="true"></span><span data-decode>Latest work · Concept · 2026</span></p>
+    <h2 id="dh-title" class="dh-title">Redesigning a college<br /> website for <span class="dh-accent">every reader.</span></h2>
+    <p class="dh-lede">
+      My own, unofficial redesign of the <strong>DISC</strong> college website, made to show what higher accessibility standards could look like:
+      30 pages written and designed for young people with special educational needs and their families.
+    </p>
+    <ul class="dh-facts">
+      {
+        facts.map((f) => (
+          <li>
+            <span class="dh-n">{f.n}</span>
+            <span class="dh-l">{f.l}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="dh-actions">
+      <a class="btn btn-primary" href={`${base}projects/disc/`}>Read the case study <span aria-hidden="true">→</span></a>
+      <a class="dh-link" href={`${base}projects/`}>All projects</a>
+    </div>
+    <p class="dh-status">An independent concept by Oscar · not the official DISC website</p>
+  </div>
+
+  <div class="dh-visual" aria-hidden="true">
+    <div class="dh-glow"></div>
+    <p class="dh-note dh-note-a"><span data-decode>Fig. 01</span> <b data-decode>Homepage · desktop 1440</b></p>
+    <p class="dh-note dh-note-b"><span data-decode>Fig. 02</span> <b data-decode>Phone 390</b></p>
+    <figure class="dh-browser">
+      <span class="dh-bar"><i></i><i></i><i></i><span class="dh-url">Concept redesign</span></span>
+      <img src={assetPath('/images/projects/disc/home-desktop.webp')} width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+    </figure>
+    <figure class="dh-phone">
+      <img src={assetPath('/images/projects/disc/home-mobile.webp')} width="780" height="1688" alt="" loading="lazy" decoding="async" />
+    </figure>
+  </div>
+  <p class="sr-only">Screenshots of my DISC website concept on a desktop browser and on a phone.</p>
+</section>
+
+<style>
+  .dh {
+    position: relative;
+    display: grid;
+    /* Wider than .wrap: a narrow text column, and the screenshots take
+       everything else. Nothing is clipped, so the glow never shows an edge. */
+    grid-template-columns: minmax(320px, 540px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 72px);
+    /* Leaves room for the logo stripe to show on the first screen. */
+    min-height: min(calc(100svh - 120px), 940px);
+    padding: clamp(64px, 9vw, 120px) var(--gutter) clamp(24px, 3vw, 40px);
+    max-width: 2000px;
+    margin-inline: auto;
+  }
+
+  /* Technical annotation, like a label on a drawing. */
+  .dh-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 26px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .dh-kicker::after {
+    content: '';
+    width: 48px;
+    height: 1px;
+    background: var(--line-3);
+  }
+  .dh-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-grad);
+    box-shadow: 0 0 0 4px rgb(var(--glow-a) / 0.22);
+  }
+
+  .dh-title {
+    margin: 0;
+    font-family: var(--font-head);
+    font-weight: 650;
+    font-size: clamp(2.6rem, 4.4vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--text-strong);
+    text-wrap: balance;
+  }
+  .dh-accent {
+    background: var(--foil);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .dh-lede {
+    max-width: 34em;
+    margin: 26px 0 0;
+    font-size: clamp(1.02rem, 1.25vw, 1.16rem);
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .dh-lede strong {
+    color: var(--text-strong);
+    font-weight: 650;
+  }
+
+  .dh-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 34em;
+    margin: 32px 0 0;
+    padding: 22px 0 0;
+    border-top: 1px solid var(--line-2);
+    list-style: none;
+  }
+  .dh-facts li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .dh-n {
+    font-family: var(--font-head);
+    font-weight: 650;
+    font-size: clamp(1.7rem, 2.4vw, 2.1rem);
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--text-strong);
+  }
+  .dh-l {
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: var(--text-3);
+  }
+
+  .dh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 22px;
+    margin-top: 34px;
+  }
+  .dh-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--fg-rgb) / 0.3);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 200ms;
+  }
+  .dh-link:hover {
+    text-decoration-color: var(--accent);
+  }
+  .dh-status {
+    margin: 22px 0 0;
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+
+  /* Visual: browser + phone, real screenshots. */
+  /* Browser and phone side by side, never overlapping, bottoms aligned. */
+  .dh-visual {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 23%;
+    align-items: end;
+    gap: clamp(16px, 2vw, 32px);
+  }
+  .dh-glow {
+    position: absolute;
+    inset: -4% -4% -2% 2%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--glow-a) / 0.22), rgb(var(--glow-b) / 0.08) 60%, transparent);
+    filter: blur(40px);
+  }
+  .dh-note {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+  .dh-note span {
+    color: var(--text);
+  }
+  .dh-note b {
+    font-weight: 400;
+  }
+  /* A thin leader line from each label toward its figure. */
+  .dh-note::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--line-3);
+  }
+  .dh-note-a {
+    top: -30px;
+    left: 0;
+  }
+  .dh-note-b {
+    bottom: -34px;
+    right: 0;
+  }
+  .dh-browser {
+    position: relative;
+    margin: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #f7f4ee;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.14),
+      0 40px 90px -30px rgb(10 0 30 / 0.75),
+      0 0 80px -20px rgb(200 90 255 / 0.4);
+  }
+  .dh-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    background: #ece7de;
+    border-bottom: 1px solid rgb(0 0 0 / 0.06);
+  }
+  .dh-bar i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.14);
+  }
+  .dh-url {
+    margin-left: 12px;
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.7);
+    font-size: 0.72rem;
+    color: #5d564c;
+  }
+  .dh-browser img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .dh-phone {
+    position: relative;
+    margin: 0;
+    padding: 7px;
+    border-radius: 30px;
+    background: #15101f;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.16),
+      0 30px 60px -20px rgb(10 0 30 / 0.8);
+  }
+  .dh-phone img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 390 / 760;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 23px;
+  }
+
+  /* Entrance: the frames settle in once; nothing loops. */
+  :global(.motion-ok) .dh-browser {
+    animation: dh-in 1100ms var(--ease) 120ms both;
+  }
+  :global(.motion-ok) .dh-phone {
+    animation: dh-in-phone 1200ms var(--ease) 380ms both;
+  }
+  @keyframes dh-in {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.98);
+    }
+  }
+  @keyframes dh-in-phone {
+    from {
+      opacity: 0;
+      transform: translate(18px, 40px);
+    }
+  }
+
+  @media (max-width: 980px) {
+    .dh {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .dh-facts {
+      grid-template-columns: 1fr 1fr;
+    }
+    .dh-facts li:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+// Stand-in for a page that now lives as a section of the single-page
+// homepage: sends visitors (and old links) straight to that section.
+// Static hosting has no server redirects, so this uses a meta refresh with a
+// plain link as the fallback, and tells search engines where the content is.
+interface Props {
+  /** Section id on the homepage, without '#'. */
+  to: string;
+  title: string;
+}
+const { to, title } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const target = `${base}#${to}`;
+const canonical = new URL(base, Astro.site);
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — Oscar Senior</title>
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="noindex, follow" />
+  </head>
+  <body>
+    <p><a href={target}>{title} has moved to the homepage. Continue</a></p>
+  </body>
+</html>

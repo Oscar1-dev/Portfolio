@@ -1,25 +1,11 @@
 ---
 // src/components/Skills.astro
-// Tiers are computed from the project content collection (technology mentions
-// per project), not hand-typed — so this list can't drift from what's actually
-// in the projects, and stays accurate as projects are added/edited.
-import { getCollection } from 'astro:content';
+// Every technology Oscar has used, in three tiers by how many projects used it.
+// Frozen in src/data/skills.json (2026-11-27) from all projects he has built,
+// so the stack stays complete even though only DISC and KUSH are showcased.
+import skills from '../data/skills.json';
 
-const projects = await getCollection('projects');
-
-const counts = new Map<string, number>();
-for (const project of projects) {
-  const techs = new Set(Object.values(project.data.technologies).flat());
-  for (const tech of techs) {
-    counts.set(tech, (counts.get(tech) ?? 0) + 1);
-  }
-}
-
-const entries = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-
-const core = entries.filter(([, n]) => n >= 3).map(([t]) => t);
-const building = entries.filter(([, n]) => n === 2).map(([t]) => t);
-const exploring = entries.filter(([, n]) => n === 1).map(([t]) => t);
+const { core, building, exploring } = skills;
 ---
 
 <div class="skills">

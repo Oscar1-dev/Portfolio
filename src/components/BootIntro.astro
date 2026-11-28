@@ -1,0 +1,188 @@
+---
+// Boot intro: terminal-style status lines while ~2,000 glyphs fly in and
+// assemble into the cat mark, then the page appears. About two seconds.
+// Plays once per browser session, only in Full motion and with JavaScript;
+// any click or key skips it. Without JS the overlay never shows, so content
+// is never hidden behind it. Decorative: hidden from assistive technology.
+---
+
+<div class="boot" data-boot hidden aria-hidden="true">
+  <canvas class="boot-canvas" data-boot-canvas></canvas>
+  <pre class="boot-log" data-boot-log></pre>
+  <button class="boot-skip" type="button" data-boot-skip tabindex="-1">Skip intro</button>
+</div>
+
+<style>
+  .boot {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: var(--ink-0);
+    color: var(--text);
+    transition: opacity 500ms var(--ease);
+  }
+  .boot[hidden] {
+    display: none;
+  }
+  .boot[data-leaving] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .boot-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .boot-log {
+    position: absolute;
+    left: var(--gutter);
+    bottom: clamp(24px, 5vh, 48px);
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.7;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .boot-skip {
+    position: absolute;
+    right: var(--gutter);
+    bottom: clamp(24px, 5vh, 48px);
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  const KEY = 'boot-seen';
+  const LINES = ['--BOOT: OSCAR SENIOR', ':--LOADING CONTEXT', ':--LOADING PROJECTS', ':--LOADING DETAIL', ':--STATUS: READY TO EXPLORE'];
+  const GLYPHS = '01<>/{}[]#$%&*+=?ABCDEF';
+  // Same silhouette as the cat mark (src/identity/badge.ts), 100-unit grid.
+  const HEAD =
+    'M17 47C15 37 16 28 20 19C27 24 33 29 40 32C48 30 56 30 63 32C67 26 72 20 78 15C83 25 87 37 88 49C90 66 84 81 68 87C56 92 41 92 30 86C19 80 14 63 17 47Z';
+
+  function play() {
+    const root = document.querySelector<HTMLElement>('[data-boot]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-boot-canvas]');
+    const log = root?.querySelector<HTMLElement>('[data-boot-log]');
+    const ctx = canvas?.getContext('2d');
+    if (!root || !canvas || !log || !ctx) return finish();
+
+    const html = document.documentElement;
+    html.dataset.booting = 'true';
+    root.hidden = false;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const W = innerWidth;
+    const H = innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+
+    // Sample the cat silhouette (eyes cut out) into target points.
+    const size = Math.min(W, H) * 0.46;
+    const off = document.createElement('canvas');
+    off.width = off.height = 200;
+    const o = off.getContext('2d')!;
+    o.translate(100, 100);
+    o.rotate((-14 * Math.PI) / 180);
+    o.translate(-104, -112);
+    o.scale(2, 2);
+    o.fill(new Path2D(HEAD));
+    o.globalCompositeOperation = 'destination-out';
+    for (const [x, y] of [
+      [40, 64],
+      [66, 57],
+    ]) {
+      o.beginPath();
+      o.arc(x, y, 7, 0, Math.PI * 2);
+      o.fill();
+    }
+    const data = o.getImageData(0, 0, 200, 200).data;
+    const step = 4;
+    const cx = W / 2 - size / 2;
+    const cy = H / 2 - size / 2 - H * 0.04;
+    const pts: { x: number; y: number; sx: number; sy: number; g: string; d: number }[] = [];
+    for (let y = 0; y < 200; y += step)
+      for (let x = 0; x < 200; x += step)
+        if (data[(y * 200 + x) * 4 + 3] > 128) {
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.max(W, H) * (0.5 + Math.random() * 0.4);
+          pts.push({
+            x: cx + (x / 200) * size,
+            y: cy + (y / 200) * size,
+            sx: W / 2 + Math.cos(a) * r,
+            sy: H / 2 + Math.sin(a) * r,
+            g: GLYPHS[(Math.random() * GLYPHS.length) | 0],
+            d: Math.random() * 0.35,
+          });
+        }
+
+    const ink = getComputedStyle(html).getPropertyValue('--text').trim() || '#111';
+    const fontPx = Math.max(7, (size / 200) * step * 1.15);
+    ctx.font = `${fontPx}px "IBM Plex Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const t0 = performance.now();
+    const ASSEMBLE = 1300;
+    const HOLD = 450;
+    let shown = 0;
+    let done = false;
+    const ease = (t: number) => 1 - Math.pow(1 - t, 4);
+    const frame = (now: number) => {
+      if (done) return;
+      const t = now - t0;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = ink;
+      for (const p of pts) {
+        const k = ease(Math.min(1, Math.max(0, (t / ASSEMBLE - p.d) / (1 - p.d))));
+        // Glyphs flicker while travelling and settle once they land.
+        if (k < 1 && Math.random() < 0.08) p.g = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        ctx.globalAlpha = 0.25 + 0.75 * k;
+        ctx.fillText(p.g, p.sx + (p.x - p.sx) * k, p.sy + (p.y - p.sy) * k);
+      }
+      const want = Math.min(LINES.length, Math.floor((t / (ASSEMBLE + HOLD)) * LINES.length) + 1);
+      if (want !== shown) {
+        shown = want;
+        log.textContent = LINES.slice(0, shown).join('\n');
+      }
+      if (t < ASSEMBLE + HOLD) requestAnimationFrame(frame);
+      else end();
+    };
+    const end = () => {
+      if (done) return;
+      done = true;
+      root.dataset.leaving = '';
+      setTimeout(() => {
+        root.hidden = true;
+        delete root.dataset.leaving;
+        finish();
+      }, 500);
+    };
+    const skip = () => end();
+    root.addEventListener('click', skip, { once: true });
+    addEventListener('keydown', skip, { once: true });
+    requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    delete document.documentElement.dataset.booting;
+    document.dispatchEvent(new Event('boot:done'));
+  }
+
+  // First page of the session only; never in Reduced motion.
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem(KEY) === '1';
+    sessionStorage.setItem(KEY, '1');
+  } catch {}
+  if (!seen && document.documentElement.classList.contains('motion-ok')) play();
+</script>

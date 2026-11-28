@@ -6,7 +6,10 @@
 // rather than how often the exact string repeats. No proficiency percentages.
 // Each category carries its own accent from the shared token set, purely for
 // visual hierarchy — not a ranking of importance.
+import { getCollection } from 'astro:content';
 const base = import.meta.env.BASE_URL;
+// Only projects still on the site get a link; the capability itself stays.
+const live = new Set((await getCollection('projects')).map((p) => p.slug));
 
 interface Item {
   label: string;
@@ -87,11 +90,7 @@ const categories: { name: string; accent: string; items: Item[] }[] = [
         <h3>{cat.name}</h3>
         <ul>
           {cat.items.map((item) => (
-            <li>
-              <a href={`${base}projects/${item.slug}/`}>
-                {item.label}
-              </a>
-            </li>
+            <li>{live.has(item.slug) ? <a href={`${base}projects/${item.slug}/`}>{item.label}</a> : <span>{item.label}</span>}</li>
           ))}
         </ul>
       </div>

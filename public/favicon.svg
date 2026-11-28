@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" ><style>.t{fill:#0b0b0f}.k{fill:#f2f0ee}@media (prefers-color-scheme:light){.t{fill:#f1eee7}.k{fill:#15171a}}</style><rect class="t" width="64" height="64" rx="14"/><defs><mask id="m"><circle cx="32" cy="32" r="28" fill="#fff"/><g transform="rotate(-18 32 32)" fill="#000"><rect x="20.5" y="22" width="6.5" height="50"/><rect x="37" y="-8" width="6.5" height="50"/></g></mask></defs><g transform="translate(32 32) scale(0.8214285714285714) translate(-32 -32)"><rect width="64" height="64" class="k" mask="url(#m)"/></g></svg>
+<svg role="img" aria-label="Oscar Senior" width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="fi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fd2"/><stop offset=".5" stop-color="#9a6bff"/><stop offset="1" stop-color="#36d2ff"/></linearGradient>
+
+
+</defs>
+<g transform="rotate(-14 52 56)">
+
+<path d="M17 47C15 37 16 28 20 19C27 24 33 29 40 32C48 30 56 30 63 32C67 26 72 20 78 15C83 25 87 37 88 49C90 66 84 81 68 87C56 92 41 92 30 86C19 80 14 63 17 47Z" fill="url(#fi)" transform="translate(2.2 2.6)"/>
+<path d="M17 47C15 37 16 28 20 19C27 24 33 29 40 32C48 30 56 30 63 32C67 26 72 20 78 15C83 25 87 37 88 49C90 66 84 81 68 87C56 92 41 92 30 86C19 80 14 63 17 47Z" fill="#0b0a0d"/>
+<path d="M17 47C15 37 16 28 20 19C27 24 33 29 40 32C48 30 56 30 63 32C67 26 72 20 78 15C83 25 87 37 88 49C90 66 84 81 68 87C56 92 41 92 30 86C19 80 14 63 17 47Z" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.2" transform="translate(-0.6 -0.8)"/>
+<circle cx="40" cy="64" r="8" fill="#fff"/>
+<circle cx="66" cy="57" r="8" fill="#fff"/>
+</g>
+</svg>
