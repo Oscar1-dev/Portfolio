@@ -36,3 +36,14 @@ media-src/render/
 
 # QA output
 tests/out/
+
+# Raw DISC reference captures (optimised copies live in public/images/projects/disc)
+media-src/disc/shots/
+
+# CC0 scene assets for Blender (re-download with media-src/fetch-assets.sh)
+media-src/assets/
+
+# Blender scene saves and caches (rebuilt by the scripts in media-src/blender)
+media-src/blender/__pycache__/
+media-src/blender/moors.blend
+media-src/blender/skyward.blend

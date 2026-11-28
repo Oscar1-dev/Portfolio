@@ -1,11 +1,13 @@
 /* ==========================================================================
-   TEARDOWN — design tokens for Oscar Senior's portfolio.
-   Graphite, machined steel and warm white. Colour is a status signal, never
-   decoration: cold blue-grey for emphasis, one muted red for diagnostics.
+   PAPER & INK: design tokens for Oscar Senior's portfolio (2026-11-27).
+   Paper (default): warm off-white with near-black type. Ink: the same system
+   inverted. The only colour is the cat mark's iridescent rim (pink, violet,
+   cyan), used for the headline accent, links and current state. Structure
+   comes from type, space and a sparse dot grid, not from gradients.
 
    Two themes share every token name:
-     dark  (default)  :root, [data-theme='dark'], .theme-dark
-     light            [data-theme='light']
+     dark  (Ink)    :root, [data-theme='dark'], .theme-dark
+     light (Paper)  [data-theme='light']   (the default; see Layout.astro)
    `.theme-dark` re-applies the dark set to a subtree, used for text that sits
    on rendered media, which is dark in both themes.
    ========================================================================== */
@@ -13,101 +15,116 @@
 :root,
 [data-theme='dark'],
 .theme-dark {
-  /* Inks: each step slightly lighter, never a coloured panel. */
-  --backdrop-blue: 106 94 228;
-  --backdrop-violet: 160 78 230;
-  --backdrop-rose: 230 65 156;
-  --backdrop-warm: 228 201 239;
-  --ink-0: #050606;
-  --ink-1: #0b0b0f;
-  --ink-2: #111116;
-  --ink-3: #18181f;
-  --ink-4: #23232c;
+  /* Iridescent light used for small accents and the soft halo behind media. */
+  --glow-a: 154 107 255;
+  --glow-b: 255 95 210;
+  --glow-c: 54 210 255;
 
-  /* Foreground as a channel triple, for translucent strokes and washes. */
-  --fg-rgb: 255 255 255;
-  --bg-rgb: 5 6 6;
+  --ink-0: #0b0b0c;
+  --ink-1: #121214;
+  --ink-2: #19191c;
+  --ink-3: #222226;
+  --ink-4: #2e2e33;
+
+  --fg-rgb: 242 241 236;
+  --bg-rgb: 11 11 12;
   --text-strong: #ffffff;
 
-  --line: rgb(var(--fg-rgb) / 0.09);
-  --line-2: rgb(var(--fg-rgb) / 0.16);
+  --line: rgb(var(--fg-rgb) / 0.1);
+  --line-2: rgb(var(--fg-rgb) / 0.18);
   /* Control boundaries: at least 3:1 against the page. */
   --line-3: rgb(var(--fg-rgb) / 0.42);
+  --grid-dot: rgb(var(--fg-rgb) / 0.2);
 
-  --text: #f2f0ee;
-  --text-2: #cdcad3;
-  --text-3: #9d99a7;
+  --text: #f2f1ec;
+  --text-2: #cfcec8;
+  --text-3: #9c9b95;
 
-  --sig-red: #d0817b;
-  --sig-magenta: #d8d5ce;
-  --sig-violet: #8fa6b8;
-  --sig-ice: #aabfce;
-  --sig-pearl: #ece8df;
-  --foil: linear-gradient(100deg, #ece8df 0%, #aebbc3 38%, #8fa6b8 68%, #d8d5ce 100%);
-  --foil-soft: linear-gradient(100deg, rgb(236 232 223 / 0.9), rgb(174 187 195 / 0.9) 44%, rgb(129 152 170 / 0.9));
-  --accent: #aabfce;
-  --focus: #cfe3f2;
-  --scene-a: 67 76 84;
-  --scene-b: 174 187 195;
-  --scene-c: 143 166 184;
-  --accent-ink: #080b0d;
+  --sig-red: #ff8fa3;
+  --sig-magenta: #ff9fe2;
+  --sig-violet: #c2abff;
+  --sig-ice: #8fe2ff;
+  --sig-pearl: #ffffff;
+  --foil: linear-gradient(100deg, #ff7fdc 0%, #b38cff 50%, #5fdcff 100%);
+  --foil-soft: linear-gradient(100deg, rgb(255 127 220 / 0.9), rgb(179 140 255 / 0.9) 50%, rgb(95 220 255 / 0.9));
+  --brand-grad: linear-gradient(90deg, #ff5fd2, #9a6bff, #36d2ff);
+  --accent: #c2abff;
+  --focus: #e3d8ff;
+  --cta-bg: #f2f1ec;
+  --cta-fg: #0b0b0c;
+  --cta-bg-hover: #ffffff;
+  --scene-a: 40 40 46;
+  --scene-b: 154 107 255;
+  --scene-c: 54 210 255;
+  --accent-ink: #0b0b0c;
 
   --ok: #8fe3b9;
   --warn: #f2d083;
-  --bad: #ff9a9a;
+  --bad: #ff9aae;
 
-  --glass-bg: rgb(10 11 13 / 0.66);
-  --glass-bg-strong: rgb(8 9 11 / 0.86);
+  --glass-bg: rgb(18 18 20 / 0.7);
+  --glass-bg-strong: rgb(14 14 16 / 0.92);
   --glass-line: rgb(var(--fg-rgb) / 0.1);
   --shadow-deep: 0 50px 100px -50px rgb(0 0 0 / 0.95);
-  --plate: #08090b; /* the mount behind rendered media */
+  --plate: #0d0d0f; /* the mount behind rendered media */
 
   color-scheme: dark;
 }
 
 [data-theme='light'] {
-  /* Warm drafting paper with graphite ink; steel-blue for emphasis. */
-  --ink-0: #f1eee7;
-  --ink-1: #ebe7de;
-  --ink-2: #e5e0d5;
-  --ink-3: #dbd5c8;
-  --ink-4: #cbc4b5;
+  --glow-a: 154 107 255;
+  --glow-b: 255 95 210;
+  --glow-c: 54 210 255;
 
-  --fg-rgb: 21 23 26;
-  --bg-rgb: 241 238 231;
-  --text-strong: #0c0d0f;
+  /* Warm paper with near-black ink. */
+  --ink-0: #f4f2ed;
+  --ink-1: #eeebe4;
+  --ink-2: #e7e3da;
+  --ink-3: #dcd7cc;
+  --ink-4: #c9c3b6;
 
-  --line: rgb(21 23 26 / 0.13);
-  --line-2: rgb(21 23 26 / 0.24);
-  --line-3: rgb(21 23 26 / 0.56);
+  --fg-rgb: 17 17 16;
+  --bg-rgb: 244 242 237;
+  --text-strong: #000000;
 
-  --text: #15171a;
-  --text-2: #33373d;
-  --text-3: #555a63;
+  --line: rgb(17 17 16 / 0.12);
+  --line-2: rgb(17 17 16 / 0.22);
+  --line-3: rgb(17 17 16 / 0.55);
+  --grid-dot: rgb(17 17 16 / 0.26);
 
-  --sig-red: #9b3129;
-  --sig-magenta: #2b2e34;
-  --sig-violet: #3f5b72;
-  --sig-ice: #2f5068;
-  --sig-pearl: #15171a;
-  --foil: linear-gradient(100deg, #15171a 0%, #2f5068 40%, #4a6379 70%, #2b2e34 100%);
-  --foil-soft: linear-gradient(100deg, rgb(21 23 26 / 0.9), rgb(47 80 104 / 0.9) 44%, rgb(74 99 121 / 0.9));
-  --accent: #2f5068;
-  --focus: #173a55;
-  --scene-a: 176 181 184;
-  --scene-b: 47 80 104;
-  --scene-c: 63 91 114;
-  --accent-ink: #f6f3ec;
+  --text: #111110;
+  --text-2: #3a3a37;
+  --text-3: #5f5e59;
+
+  --sig-red: #b0123a;
+  /* Darkened so they hold 4.5:1 on every paper surface, not just the ground. */
+  --sig-magenta: #9c1474;
+  --sig-violet: #4e31c8;
+  --sig-ice: #0a5e85;
+  --sig-pearl: #111110;
+  /* Every stop keeps at least 3:1 on paper, for large headline text. */
+  --foil: linear-gradient(100deg, #c81f92 0%, #5b3fd9 50%, #0d7aa8 100%);
+  --foil-soft: linear-gradient(100deg, rgb(200 31 146 / 0.9), rgb(91 63 217 / 0.9) 50%, rgb(13 122 168 / 0.9));
+  --brand-grad: linear-gradient(90deg, #ff5fd2, #9a6bff, #36d2ff);
+  --accent: #5b3fd9;
+  --focus: #3a22a8;
+  --cta-bg: #111110;
+  --cta-fg: #f4f2ed;
+  --cta-bg-hover: #2c2c29;
+  --scene-a: 220 216 206;
+  --scene-b: 91 63 217;
+  --scene-c: 13 122 168;
+  --accent-ink: #f4f2ed;
 
   --ok: #17694a;
   --warn: #7a5600;
   --bad: #a3231b;
 
-  --glass-bg: rgb(250 248 243 / 0.78);
-  --glass-bg-strong: rgb(250 248 243 / 0.94);
-  --glass-line: rgb(21 23 26 / 0.14);
-  --shadow-deep: 0 40px 80px -50px rgb(40 34 20 / 0.45);
-  --plate: #0b0c0e;
+  --glass-bg: rgb(244 242 237 / 0.8);
+  --glass-bg-strong: rgb(244 242 237 / 0.95);
+  --glass-line: rgb(17 17 16 / 0.12);
+  --shadow-deep: 0 40px 80px -50px rgb(40 30 20 / 0.3);
+  --plate: #111110;
 
   color-scheme: light;
 }
@@ -122,6 +139,10 @@
 
   /* Type */
   --font-display: 'Archivo Variable', 'Archivo', 'Arial Black', system-ui, sans-serif;
+  /* Headlines: Inter at display sizes, tight and heavy, for readability. */
+  --font-head: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Section and page titles: Archivo at a condensed width, heavy, in capitals. */
+  --font-caps: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
   --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
 

@@ -1,0 +1,60 @@
+---
+// Section opener for the single page: a numbered mono label with a leader
+// line (decodes into place; mono characters never shift the layout), a heavy
+// condensed title, and an optional lead in the slot.
+interface Props {
+  index: string;
+  label: string;
+  title: string;
+  id: string;
+}
+const { index, label, title, id } = Astro.props;
+---
+
+<div class="shd">
+  <p class="shd-label"><span data-decode>{index}</span><i aria-hidden="true"></i><span data-decode>{label}</span></p>
+  <h2 class="shd-title" id={id}>{title}</h2>
+  {Astro.slots.has('default') && <div class="shd-lead"><slot /></div>}
+</div>
+
+<style>
+  .shd {
+    margin-bottom: clamp(28px, 4vw, 52px);
+  }
+  .shd-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .shd-label i {
+    width: 56px;
+    height: 1px;
+    background: var(--line-3);
+  }
+  .shd-title {
+    margin: 0;
+    font-family: var(--font-caps);
+    font-variation-settings: 'wdth' 72;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.9;
+    font-size: clamp(3rem, 7.2vw, 6.4rem);
+    color: var(--text-strong);
+  }
+  .shd-lead {
+    max-width: 44em;
+    margin-top: 18px;
+    font-size: 1.06rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+  .shd-lead :global(p) {
+    margin: 0;
+  }
+</style>

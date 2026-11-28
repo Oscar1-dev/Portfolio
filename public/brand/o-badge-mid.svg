@@ -1,0 +1,16 @@
+<svg role="img" aria-label="Oscar Senior" width="256" height="256" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fd2"/><stop offset=".5" stop-color="#9a6bff"/><stop offset="1" stop-color="#36d2ff"/></linearGradient>
+<filter id="br" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2"/></filter>
+<filter id="bs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.5"/></filter>
+
+</defs>
+<g transform="rotate(-14 52 56)">
+
+<path d="M17 47C15 37 16 28 20 19C27 24 33 29 40 32C48 30 56 30 63 32C67 26 72 20 78 15C83 25 87 37 88 49C90 66 84 81 68 87C56 92 41 92 30 86C19 80 14 63 17 47Z" fill="url(#bi)" transform="translate(3 3.4)" filter="url(#br)"/>
+<path d="M17 47C15 37 16 28 20 19C27 24 33 29 40 32C48 30 56 30 63 32C67 26 72 20 78 15C83 25 87 37 88 49C90 66 84 81 68 87C56 92 41 92 30 86C19 80 14 63 17 47Z" fill="#0b0a0d" filter="url(#bs)"/>
+<path d="M17 47C15 37 16 28 20 19C27 24 33 29 40 32C48 30 56 30 63 32C67 26 72 20 78 15C83 25 87 37 88 49C90 66 84 81 68 87C56 92 41 92 30 86C19 80 14 63 17 47Z" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.2" transform="translate(-0.6 -0.8)" filter="url(#bs)"/>
+<circle cx="40" cy="64" r="6.2" fill="#fff"/>
+<circle cx="66" cy="57" r="6.2" fill="#fff"/>
+</g>
+</svg>

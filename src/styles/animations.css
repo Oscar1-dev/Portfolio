@@ -152,3 +152,153 @@
 :root:not(.motion-ok)::view-transition-new(root) {
   animation: none;
 }
+
+/* ------------------------------------------------------------ cinematic zone */
+/* [data-cinema] sections (Skills breakdown through Security record, at Oscar's
+   request) start hidden and assemble as they scroll into view: headings clear
+   out of a blur and rise through a mask, rules draw, cards lift out of depth
+   one after another, images open and settle. Every step is tied to scroll
+   position, so it plays backwards when scrolling up, like the reference sites.
+   Browsers without view timelines, and reduced motion, keep the simple
+   one-off reveals. */
+@supports (animation-timeline: view()) {
+  /* The zone replaces the one-off reveals with scroll-linked ones. */
+  .motion-ok [data-cinema] [data-reveal][data-reveal] {
+    opacity: 1;
+    translate: none;
+    clip-path: none;
+    transition: none;
+  }
+  .motion-ok [data-cinema] [data-split][data-split] .w > span {
+    translate: none;
+    rotate: none;
+    transition: none;
+  }
+
+  .motion-ok [data-cinema] :is(.shd-title, .sec-title, .tier h3, .exp-title) {
+    animation: cine-title cubic-bezier(0.33, 0.4, 0.25, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 340px;
+  }
+  /* Split headings: each word rises on its own, a beat after the last. */
+  .motion-ok [data-cinema] [data-split] {
+    animation: none;
+  }
+  .motion-ok [data-cinema] [data-split] .w > span {
+    animation: cine-word cubic-bezier(0.33, 0.4, 0.25, 1) both;
+    animation-timeline: view();
+    animation-range: entry calc(var(--i, 0) * 34px) entry calc(220px + var(--i, 0) * 34px);
+  }
+  @keyframes cine-title {
+    from {
+      opacity: 0;
+      transform: translateY(0.55em);
+      filter: blur(14px);
+      clip-path: inset(0 0 100% 0);
+      letter-spacing: 0.04em;
+    }
+    to {
+      clip-path: inset(-0.2em -0.2em -0.3em -0.2em);
+    }
+  }
+  @keyframes cine-word {
+    from {
+      opacity: 0;
+      transform: translateY(105%) rotate(5deg);
+      filter: blur(8px);
+    }
+  }
+
+  /* Labels and small print slide in from the left; rules draw across. */
+  .motion-ok [data-cinema] :is(.shd-label, .sec-index, .meta, .tier-note, .exp-when) {
+    animation: cine-label cubic-bezier(0.33, 0.4, 0.25, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 200px;
+  }
+  @keyframes cine-label {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+      filter: blur(4px);
+    }
+  }
+  .motion-ok [data-cinema] :is(.sec-rule, .shd-label i) {
+    animation: cine-rule cubic-bezier(0.6, 0, 0.1, 1) both;
+    animation-timeline: view();
+    animation-range: entry 40px entry 320px;
+    transform-origin: left;
+  }
+  @keyframes cine-rule {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* Paragraphs clear from a soft blur as they rise. */
+  .motion-ok [data-cinema] :is(.shd-lead > p, .goals-intro, .exp-summary, .exp-note, .retired) {
+    animation: cine-copy cubic-bezier(0.33, 0.4, 0.25, 1) both;
+    animation-timeline: view();
+    animation-range: entry 20px entry 300px;
+  }
+  @keyframes cine-copy {
+    from {
+      opacity: 0;
+      transform: translateY(36px);
+      filter: blur(10px);
+    }
+  }
+
+  /* Cards and list items lift out of depth, tilted back, then settle flat.
+     Items in a row follow each other (--d). */
+  .motion-ok [data-cinema] :is(.sw-item, .exp-role, .stat, .skills-list > li, .badge-grid > *, .rooms-list > li, .goals-list > li, .tag-row > *) {
+    animation: cine-card cubic-bezier(0.33, 0.4, 0.25, 1) both;
+    animation-timeline: view();
+    animation-range: entry calc(var(--d, 0) * 60px) entry calc(460px + var(--d, 0) * 60px);
+    transform-origin: 50% 100%;
+  }
+  .motion-ok [data-cinema] :is(.stat, .skills-list > li, .badge-grid > *, .rooms-list > li, .goals-list > li, .sw-item):nth-child(4n + 2) { --d: 1; }
+  .motion-ok [data-cinema] :is(.stat, .skills-list > li, .badge-grid > *, .rooms-list > li, .goals-list > li, .sw-item):nth-child(4n + 3) { --d: 2; }
+  .motion-ok [data-cinema] :is(.stat, .skills-list > li, .badge-grid > *, .rooms-list > li, .goals-list > li, .sw-item):nth-child(4n + 4) { --d: 3; }
+  .motion-ok [data-cinema] .tag-row > :nth-child(6n + 2) { --d: 0.5; }
+  .motion-ok [data-cinema] .tag-row > :nth-child(6n + 3) { --d: 1; }
+  .motion-ok [data-cinema] .tag-row > :nth-child(6n + 4) { --d: 1.5; }
+  .motion-ok [data-cinema] .tag-row > :nth-child(6n + 5) { --d: 2; }
+  .motion-ok [data-cinema] .tag-row > :nth-child(6n + 6) { --d: 2.5; }
+  @keyframes cine-card {
+    from {
+      opacity: 0;
+      transform: perspective(1100px) translateY(110px) rotateX(24deg) scale(0.9);
+    }
+  }
+
+  /* Project images: the frame opens from a rounded window while the picture
+     inside eases down from a slight zoom, carrying on as it crosses. */
+  .motion-ok [data-cinema] .sw-frame {
+    animation: cine-frame cubic-bezier(0.33, 0.4, 0.25, 1) both;
+    animation-timeline: view();
+    animation-range: entry 60px entry 520px;
+  }
+  .motion-ok [data-cinema] .sw-frame img {
+    animation: cine-image linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  @keyframes cine-frame {
+    from {
+      clip-path: inset(14% 12% 14% 12% round 28px);
+    }
+    to {
+      clip-path: inset(0 round 18px);
+    }
+  }
+  @keyframes cine-image {
+    from {
+      scale: 1.28;
+      translate: 0 -4%;
+    }
+    to {
+      scale: 1.04;
+      translate: 0 3%;
+    }
+  }
+}

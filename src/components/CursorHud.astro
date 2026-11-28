@@ -1,0 +1,96 @@
+---
+// Pointer detail: a short dotted trail behind the cursor and live X/Y
+// coordinates beside it, like a measuring tool. Mouse-driven devices with
+// Full motion only; drawn on one canvas, and only while the pointer moves.
+// Decorative: hidden from assistive technology, never intercepts clicks.
+---
+
+<div class="hud" aria-hidden="true" transition:persist="hud">
+  <canvas class="hud-trail" data-hud-trail></canvas>
+  <span class="hud-xy" data-hud-xy></span>
+</div>
+
+<style>
+  .hud {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    pointer-events: none;
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.motion-ok) .hud {
+      display: block;
+    }
+  }
+  .hud-trail {
+    width: 100%;
+    height: 100%;
+  }
+  .hud-xy {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+  .hud-xy[data-on] {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hud-trail]');
+  const xy = document.querySelector<HTMLElement>('[data-hud-xy]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && xy && ctx && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const pts: { x: number; y: number; t: number }[] = [];
+    const LIFE = 650; // ms a trail dot lives
+    let raf = 0;
+    let idle = 0;
+    const size = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    size();
+    addEventListener('resize', size);
+    const pad = (n: number) => String(Math.round(n)).padStart(4, '0');
+    const draw = (now: number) => {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      while (pts.length && now - pts[0].t > LIFE) pts.shift();
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-3').trim() || '#888';
+      // Space dots evenly along the path, fading with age.
+      let last: { x: number; y: number } | null = null;
+      for (const p of pts) {
+        if (last && Math.hypot(p.x - last.x, p.y - last.y) < 9) continue;
+        ctx.globalAlpha = 1 - (now - p.t) / LIFE;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+        last = p;
+      }
+      raf = pts.length ? requestAnimationFrame(draw) : 0;
+    };
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('motion-ok')) return;
+        pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+        xy.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 14}px)`;
+        xy.textContent = `X:${pad(e.clientX + scrollX)} Y:${pad(e.clientY + scrollY)}`;
+        xy.dataset.on = '';
+        clearTimeout(idle);
+        idle = window.setTimeout(() => delete xy.dataset.on, 1200);
+        if (!raf) raf = requestAnimationFrame(draw);
+      },
+      { passive: true },
+    );
+  }
+</script>

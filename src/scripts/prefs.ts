@@ -1,5 +1,6 @@
-// Visitor preferences: colour theme and motion mode. Both start from the
-// operating-system setting, can be switched by hand, and persist.
+// Visitor preferences: colour theme and motion mode. The theme starts as
+// Paper; motion starts from the operating-system setting. Both can be
+// switched by hand and persist.
 // The first paint is handled by the inline script in Layout.astro; this
 // module wires the controls and tells the rest of the site when things change.
 export type Theme = 'dark' | 'light';
@@ -25,7 +26,7 @@ function announce(text: string) {
 export function setTheme(next: Theme, persist = true) {
   root.dataset.theme = next;
   if (persist) store('theme', next);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f1eee7' : '#050606');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f4f2ed' : '#0b0b0c');
   sync();
   document.dispatchEvent(new CustomEvent('prefs:theme', { detail: next }));
   if (persist) announce(`${next === 'light' ? 'Light' : 'Dark'} theme on`);
@@ -74,8 +75,7 @@ export function mountPrefs() {
       fn();
     }
   };
-  const light = matchMedia('(prefers-color-scheme: light)');
-  light.addEventListener('change', follow('theme', () => setTheme(light.matches ? 'light' : 'dark', false)));
+  // Theme defaults to Paper by design (not the OS); motion still follows the OS.
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   reduce.addEventListener('change', follow('motion', () => setMotion(reduce.matches ? 'reduced' : 'full', false)));
 }

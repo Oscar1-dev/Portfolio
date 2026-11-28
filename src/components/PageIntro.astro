@@ -47,13 +47,12 @@ const { index, label, title, accent } = Astro.props;
     font-size: 0.75rem;
     color: var(--accent);
   }
+  /* Inherits the condensed capitals from .display; a touch more line height
+     so the word-by-word reveal mask never clips the letters. */
   .intro-title {
     margin: 0 0 28px;
-    font-size: clamp(2.1rem, 4.6vw, 4rem);
-    text-transform: none;
-    line-height: 1.04;
-    font-variation-settings: 'wdth' 108;
-    font-weight: 750;
+    font-size: clamp(3.2rem, 7vw, 6.4rem);
+    line-height: 0.98;
   }
   .intro-film .intro-title {
     font-size: clamp(2.8rem, 6.6vw, 6.4rem);

@@ -1,0 +1,208 @@
+---
+// The stack as a wall of big words: rows drift slowly, everything sits soft
+// and out of focus, and the word under the pointer (or keyboard focus) snaps
+// sharp with a small note card saying how much it has been used.
+// Data: the frozen skills tiers (src/data/skills.json). Every word is a real
+// focusable element with the same note, so keyboard users get it too.
+// Reduced motion: no drift, no blur; notes still work.
+import skills from '../data/skills.json';
+
+const tiers = [
+  { name: 'Core stack', note: 'Used in three or more of my projects.', items: skills.core },
+  { name: 'Actively building', note: 'Used in two of my projects.', items: skills.building },
+];
+const words = tiers.flatMap((t) => t.items.map((w) => ({ w, tier: t.name, note: t.note })));
+// Three rows, each repeated so the drift loops seamlessly.
+const rows = [0, 1, 2].map((r) => words.filter((_, i) => i % 3 === r));
+---
+
+<div class="sw2" data-skills-wall>
+  {
+    rows.map((row, r) => (
+      <div class:list={['sw2-row', { 'sw2-rev': r === 1 }]}>
+        {[0, 1].map((copy) => (
+          <ul class="sw2-track" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {row.map((x) => (
+              <li>
+                <button type="button" class="sw2-word" tabindex={copy === 1 ? -1 : undefined} data-tier={x.tier} data-note={x.note}>
+                  {x.w}
+                  <span class="sr-only">
+                    , {x.tier}: {x.note}
+                  </span>
+                </button>
+                <span class="sw2-sep" aria-hidden="true">
+                  ::
+                </span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    ))
+  }
+  <div class="sw2-card" data-skills-card aria-hidden="true" hidden>
+    <p class="sw2-card-title" data-card-title></p>
+    <p class="sw2-card-tier" data-card-tier></p>
+    <p class="sw2-card-note" data-card-note></p>
+  </div>
+</div>
+
+<style>
+  .sw2 {
+    position: relative;
+    display: grid;
+    gap: 0.1em;
+    overflow: hidden;
+    padding-block: 12px;
+    font-family: var(--font-caps);
+    font-variation-settings: 'wdth' 72;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(2.6rem, 7vw, 6rem);
+    line-height: 1;
+  }
+  .sw2-row {
+    display: flex;
+    width: max-content;
+  }
+  .sw2-track {
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sw2-track li {
+    display: flex;
+    align-items: center;
+  }
+  .sw2-word {
+    padding: 0 0.12em;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-variation-settings: inherit;
+    text-transform: inherit;
+    color: var(--text-3);
+    cursor: default;
+    white-space: nowrap;
+    transition:
+      color 300ms var(--ease),
+      filter 300ms var(--ease);
+  }
+  :global(.motion-ok) .sw2-word {
+    filter: blur(3px);
+  }
+  .sw2-word:hover,
+  .sw2-word:focus-visible,
+  .sw2-word[data-active] {
+    color: var(--text-strong);
+    filter: none !important;
+    outline: none;
+  }
+  .sw2-word:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.12em;
+  }
+  .sw2-sep {
+    color: var(--text-3);
+    padding: 0 0.1em;
+  }
+  :global(.motion-ok) .sw2-row {
+    animation: sw2-drift 90s linear infinite;
+  }
+  :global(.motion-ok) .sw2-rev {
+    animation-direction: reverse;
+    animation-duration: 110s;
+  }
+  .sw2:hover .sw2-row,
+  .sw2:focus-within .sw2-row {
+    animation-play-state: paused;
+  }
+  @keyframes sw2-drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* The note card, like a sticky note pinned beside the word. */
+  .sw2-card {
+    position: absolute;
+    z-index: 2;
+    width: 260px;
+    padding: 14px 16px;
+    border-radius: 4px;
+    background: #dff0b8;
+    color: #1a2210;
+    font-family: var(--font-mono);
+    font-variation-settings: normal;
+    font-weight: 400;
+    text-transform: none;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45);
+    pointer-events: none;
+  }
+  .sw2-card[hidden] {
+    display: none;
+  }
+  .sw2-card p {
+    margin: 0;
+  }
+  .sw2-card-title {
+    padding-bottom: 6px;
+    margin-bottom: 8px !important;
+    border-bottom: 1px solid rgb(26 34 16 / 0.3);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .sw2-card-tier {
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  // Show the note card next to whichever word is hovered or focused.
+  function mountWall() {
+    const wall = document.querySelector<HTMLElement>('[data-skills-wall]');
+    const card = wall?.querySelector<HTMLElement>('[data-skills-card]');
+    if (!wall || !card || wall.dataset.mounted) return;
+    wall.dataset.mounted = '';
+    const title = card.querySelector('[data-card-title]')!;
+    const tier = card.querySelector('[data-card-tier]')!;
+    const note = card.querySelector('[data-card-note]')!;
+    let active: HTMLElement | null = null;
+    const show = (w: HTMLElement) => {
+      active?.removeAttribute('data-active');
+      active = w;
+      w.dataset.active = '';
+      title.textContent = `:: ${w.firstChild?.textContent?.trim()} ::`;
+      tier.textContent = w.dataset.tier ?? '';
+      note.textContent = w.dataset.note ?? '';
+      card.hidden = false;
+      const wr = w.getBoundingClientRect();
+      const r = wall.getBoundingClientRect();
+      const left = Math.min(Math.max(8, wr.left - r.left + wr.width * 0.3), r.width - 268);
+      card.style.left = `${left}px`;
+      card.style.top = `${wr.bottom - r.top - 6}px`;
+    };
+    const hide = () => {
+      active?.removeAttribute('data-active');
+      active = null;
+      card.hidden = true;
+    };
+    wall.addEventListener('pointerover', (e) => {
+      const w = (e.target as HTMLElement).closest<HTMLElement>('.sw2-word');
+      if (w) show(w);
+    });
+    wall.addEventListener('pointerleave', hide);
+    wall.addEventListener('focusin', (e) => {
+      const w = (e.target as HTMLElement).closest<HTMLElement>('.sw2-word');
+      if (w) show(w);
+    });
+    wall.addEventListener('focusout', (e) => !wall.contains(e.relatedTarget as Node) && hide());
+  }
+  document.addEventListener('astro:page-load', mountWall);
+</script>
