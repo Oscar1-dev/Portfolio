@@ -62,7 +62,7 @@
 </style>
 
 <script>
-  const KEY = 'boot-seen';
+  const SKIP = 'boot-skip';
   const LINES = ['--BOOT: OSCAR SENIOR', ':--LOADING CONTEXT', ':--LOADING PROJECTS', ':--LOADING DETAIL', ':--STATUS: READY TO EXPLORE'];
   const GLYPHS = '01<>/{}[]#$%&*+=?ABCDEF';
   // Same silhouette as the cat mark (src/identity/badge.ts), 100-unit grid.
@@ -178,11 +178,12 @@
     document.dispatchEvent(new Event('boot:done'));
   }
 
-  // First page of the session only; never in Reduced motion.
-  let seen = false;
+  // Every full page load (Oscar's call: the cat intro is the site's
+  // signature); never in Reduced motion. `boot-skip` is a test-only switch
+  // (tests/qa.mjs); the site itself never sets it.
+  let skip = false;
   try {
-    seen = sessionStorage.getItem(KEY) === '1';
-    sessionStorage.setItem(KEY, '1');
+    skip = sessionStorage.getItem(SKIP) === '1';
   } catch {}
-  if (!seen && document.documentElement.classList.contains('motion-ok')) play();
+  if (!skip && document.documentElement.classList.contains('motion-ok')) play();
 </script>

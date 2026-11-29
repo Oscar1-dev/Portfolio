@@ -30,7 +30,7 @@ const check = (name, pass, detail = '') => {
 
 const browser = await puppeteer.launch({ executablePath: exe, headless: 'new', args: ['--autoplay-policy=no-user-gesture-required', '--hide-scrollbars'] });
 
-async function open(route, { w = 1440, h = 900, theme, motion, media = [], mobile = false, boot = false } = {}) {
+async function open(route, { w = 1440, h = 900, theme, motion, media = [], mobile = false, boot = false, wait = 'networkidle2' } = {}) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
@@ -40,8 +40,8 @@ async function open(route, { w = 1440, h = 900, theme, motion, media = [], mobil
       try {
         if (t) localStorage.setItem('theme', t);
         if (m) localStorage.setItem('motion', m);
-        // The boot intro plays once per session; skip it unless a test asks.
-        if (!b) sessionStorage.setItem('boot-seen', '1');
+        // The boot intro plays on every load; skip it unless a test asks.
+        if (!b) sessionStorage.setItem('boot-skip', '1');
       } catch {}
     },
     theme,
@@ -53,7 +53,7 @@ async function open(route, { w = 1440, h = 900, theme, motion, media = [], mobil
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('requestfailed', (r) => !/\/videos\//.test(r.url()) && errors.push(`request failed: ${r.url()}`));
   page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
-  await page.goto(BASE + route, { waitUntil: 'networkidle2', timeout: 60000 });
+  await page.goto(BASE + route, { waitUntil: wait, timeout: 60000 });
   return { page, ctx, errors };
 }
 const settle = (page, ms = 600) => new Promise((r) => setTimeout(r, ms));
@@ -218,11 +218,14 @@ for (const route of PAGES) {
 
 // ------------------------------------------------------------ boot intro
 {
-  const { page, ctx } = await open('', { boot: true });
+  // Check as soon as the document is parsed: the intro covers the model
+  // download, so by network idle it has (correctly) finished.
+  const { page, ctx } = await open('', { boot: true, wait: 'domcontentloaded' });
+  await settle(page, 300);
   const shown = await page.evaluate(() => !document.querySelector('[data-boot]').hidden);
-  await settle(page, 3200);
+  await settle(page, 3600);
   const after = await page.evaluate(() => ({ hidden: document.querySelector('[data-boot]').hidden, booting: document.documentElement.dataset.booting ?? null }));
-  check('boot intro plays on the first visit and clears itself', shown && after.hidden && after.booting === null, JSON.stringify({ shown, ...after }));
+  check('boot intro plays on load and clears itself', shown && after.hidden && after.booting === null, JSON.stringify({ shown, ...after }));
   await ctx.close();
 }
 {
@@ -236,18 +239,16 @@ for (const route of PAGES) {
 {
   const { page, ctx } = await open('', { media: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   await settle(page, 1500);
-  // DISC sits below the film and its screenshots lazy-load: bring it into view first.
+  // DISC opens the page and its screenshots lazy-load: bring it into view first.
   await page.evaluate(() => document.getElementById('dh-title').scrollIntoView());
   await page.waitForFunction(() => [...document.querySelectorAll('main > section')[1].querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0), { timeout: 8000 }).catch(() => {});
   await page.evaluate(() => scrollTo(0, 0));
   await settle(page, 400);
   const h = await page.evaluate(() => {
-    const [film, disc] = document.querySelectorAll('main > section');
+    const [disc] = document.querySelectorAll('main > section');
     const imgs = [...disc.querySelectorAll('img')];
     return {
-      filmFirst: film.hasAttribute('data-film'),
-      filmFrame: !!film.querySelector('img.film-poster') && film.querySelector('img.film-poster').naturalWidth > 0,
-      discSecond: disc.getAttribute('aria-labelledby') === 'dh-title' && /every reader/.test(disc.querySelector('#dh-title').textContent),
+      discFirst: disc.getAttribute('aria-labelledby') === 'dh-title' && /every reader/.test(disc.querySelector('#dh-title').textContent),
       h1: document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim(),
       caseStudy: !!disc.querySelector('a[href$="/projects/disc/"]'),
       imgs: imgs.length,
@@ -258,7 +259,7 @@ for (const route of PAGES) {
       motion: document.documentElement.dataset.motion,
     };
   });
-  check('homepage opens on the film (first frame shows, h1 is the name), then DISC with case-study link and screenshots', h.filmFirst && h.filmFrame && h.h1 === 'Oscar Senior' && h.discSecond && h.caseStudy && h.imgs >= 2 && h.loaded, JSON.stringify(h));
+  check('homepage opens on DISC, the latest work (h1 is the name), with case-study link and screenshots', h.h1 === 'Oscar Senior' && h.discFirst && h.caseStudy && h.imgs >= 2 && h.loaded, JSON.stringify(h));
   check('showcased work below the hero: KUSH card links to its page', h.selected >= 1 && h.kush, JSON.stringify(h));
   check('default with no saved choice: Paper (light) theme, full motion', h.theme === 'light' && h.motion === 'full');
   await page.click('[data-prefs-btn]'); // the toggles live in the display-settings popover

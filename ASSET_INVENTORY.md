@@ -28,11 +28,6 @@ as history.
 | DISC screenshots (web) | `public/images/projects/disc/` | WebP viewport shots, JPEG full-page shots |
 | Velnqo media video | Unknown | To locate (milestone 6) |
 
-## Homepage film "Silicon City" (2026-11-28, replaces "Skyward")
+## Homepage opening (2026-11-29)
 
-| Asset | Path | Licence / notes |
-|-------|------|-----------------|
-| Scene, part one (the chip) | `media-src/blender/silicon_chip.py` | Original. Procedural chip package, leads, traces, etched cat mark (outline from `cat.py`), etched labels in Windows fonts Bahnschrift and Consolas (rendered into frames only, fonts not redistributed) |
-| Scene, part two (the city) | `media-src/blender/silicon_city.py` | Original. Procedural die-as-city, trace traffic, bond pads and wires |
-| Encoded film | `public/media/film/silicon/` (240 AVIF frames, 1920 px), `public/media/film/silicon-m/` (960 px) | Original renders. No third-party textures, so no credit is needed |
-| Retired | Skyward (cloud sea and orbit) | Frames deleted; scripts kept in `media-src/blender/skyward*.py`. Earth textures (Solar System Scope, CC BY 4.0) no longer used on the site, so the footer credit was removed |
+No film or 3D: the homepage opens on the DISC latest-work section after the cat boot intro. The Silicon City and Skyward frames and `FilmHero.astro` are deleted (in git history); their Blender scripts stay in `media-src/blender/`. The later real-time PC walkthrough is archived on the local branch `archive/pc-walkthrough`.

@@ -47,3 +47,6 @@ media-src/assets/
 media-src/blender/__pycache__/
 media-src/blender/moors.blend
 media-src/blender/skyward.blend
+
+# Plan execution scratch (superpowers)
+.superpowers/
