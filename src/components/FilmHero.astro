@@ -1,6 +1,7 @@
 ---
-// The opening film: a Blender-rendered camera move (media-src/blender/skyward.py
-// then skyward_orbit.py: cloud sea, climb, whiteout, orbit)
+// The opening film "Silicon City": a Blender-rendered camera move
+// (media-src/blender/silicon_chip.py then silicon_city.py: the chip, into the
+// cat's eye, the die as a city at night, the reveal of the die)
 // played by scrolling. The section is several screens tall; a full-screen
 // canvas stays pinned while the scroll position picks the frame, eased a
 // little for weight. Text sits over the film in stages, all real text.
@@ -12,39 +13,44 @@
 import { assetPath } from '../data/asset-path';
 
 interface Props {
-  /** Folder under public/ holding 0001.webp …; a sibling `<dir>-m` holds the phone set. */
+  /** Folder under public/ holding 0001.avif …; a sibling `<dir>-m` holds the phone set. */
   dir: string;
   count: number;
+  /**
+   * Where the subject sits across the frame, as [frame, x 0..1] keys (linear
+   * between keys). Only matters when a narrow screen crops the 16:9 frame:
+   * the crop follows the subject instead of always taking the centre.
+   */
+  focus?: [number, number][];
 }
-const { dir, count } = Astro.props;
-const first = assetPath(`${dir}/0001.webp`);
-const firstMobile = assetPath(`${dir}-m/0001.webp`);
+const { dir, count, focus = [[1, 0.5]] } = Astro.props;
+const first = assetPath(`${dir}/0001.avif`);
+const firstMobile = assetPath(`${dir}-m/0001.avif`);
 const root = assetPath(`${dir}/`);
 const rootMobile = assetPath(`${dir}-m/`);
 ---
 
-<section class="film theme-dark" data-film data-count={count} data-root={root} data-root-mobile={rootMobile} aria-label="Introduction">
+<section class="film theme-dark" data-film data-count={count} data-focus={JSON.stringify(focus)} data-root={root} data-root-mobile={rootMobile} aria-label="Introduction">
   <div class="film-stage">
     <picture>
       <source media="(max-width: 760px)" srcset={firstMobile} />
-      <img class="film-poster" src={first} alt="" width="1280" height="720" fetchpriority="high" decoding="async" />
+      <img class="film-poster" style={`object-position: ${focus[0][1] * 100}% 50%`} src={first} alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
     </picture>
     <canvas class="film-canvas" data-film-canvas aria-hidden="true"></canvas>
-    <canvas class="film-live" data-film-live aria-hidden="true"></canvas>
     <div class="film-shade" aria-hidden="true"></div>
 
     <div class="film-copy">
-      <div class="film-step film-step-1" data-step="0,0.2">
+      <div class="film-step film-step-1" data-step="0,0.18">
         <h1 class="film-name">Oscar Senior</h1>
         <p class="film-sig">nops</p>
       </div>
-      <div class="film-step film-step-2" data-step="0.24,0.48">
+      <div class="film-step film-step-2" data-step="0.42,0.66">
         <p class="film-line">
           I'm a final-year cybersecurity and IT student in Manchester. I design and build accessible websites and secure software, and I take systems
           apart to learn how they work.
         </p>
       </div>
-      <div class="film-step film-step-3" data-step="0.7,1">
+      <div class="film-step film-step-3" data-step="0.84,1">
         <p class="film-next"><span data-decode>Latest work</span> <span aria-hidden="true">↓</span></p>
       </div>
     </div>
@@ -78,18 +84,9 @@ const rootMobile = assetPath(`${dir}-m/`);
   .film-canvas {
     display: none;
   }
-  /* Live layer over the frames: drifting motes, stars, a satellite. */
-  .film-live {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    mix-blend-mode: screen;
-  }
   /* Room for the pointer parallax to move without showing an edge. */
   .film[data-ready] .film-canvas {
-    scale: 1.035;
+    scale: 1.015;
   }
   .film[data-ready] .film-canvas {
     display: block;
@@ -214,6 +211,17 @@ const rootMobile = assetPath(`${dir}-m/`);
     if (!document.documentElement.classList.contains('motion-ok')) return; // still frame only
 
     const count = Number(film.dataset.count);
+    const focus: [number, number][] = JSON.parse(film.dataset.focus || '[[1,0.5]]');
+    const focusAt = (i: number) => {
+      const f = i + 1;
+      if (f <= focus[0][0]) return focus[0][1];
+      for (let k = 1; k < focus.length; k++) {
+        const [f1, x1] = focus[k];
+        const [f0, x0] = focus[k - 1];
+        if (f <= f1) return x0 + ((f - f0) / (f1 - f0)) * (x1 - x0);
+      }
+      return focus[focus.length - 1][1];
+    };
     // Phones get the lighter 720px set.
     const root = (innerWidth <= 760 ? film.dataset.rootMobile : film.dataset.root)!;
     const frames: (HTMLImageElement | null)[] = new Array(count).fill(null);
@@ -234,7 +242,7 @@ const rootMobile = assetPath(`${dir}-m/`);
         const i = order[next++];
         const img = new Image();
         img.decoding = 'async';
-        img.src = `${root}${String(i + 1).padStart(4, '0')}.webp`;
+        img.src = `${root}${String(i + 1).padStart(4, '0')}.avif`;
         inflight++;
         img.onload = () => {
           frames[i] = img;
@@ -283,13 +291,15 @@ const rootMobile = assetPath(`${dir}-m/`);
     const draw = (i: number) => {
       const img = nearest(i);
       if (!img) return;
-      // Cover-fit the frame to the canvas.
+      // Cover-fit the frame to the canvas; a horizontal crop is centred on
+      // the subject (focus), clamped so the frame always fills the canvas.
       const cw = canvas.width;
       const ch = canvas.height;
       const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       const w = img.naturalWidth * s;
       const h = img.naturalHeight * s;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      const x = Math.min(0, Math.max(cw - w, cw / 2 - focusAt(i) * w));
+      ctx.drawImage(img, x, (ch - h) / 2, w, h);
       drawn = i;
     };
     const frame = () => {
@@ -320,103 +330,43 @@ const rootMobile = assetPath(`${dir}-m/`);
     addEventListener('resize', size);
     loadMore();
     wake();
-    const stopLive = mountLive(film, canvas, progress);
+    const stopParallax = mountParallax(film, canvas);
     stop = () => {
       alive = false;
       cancelAnimationFrame(raf);
       removeEventListener('scroll', wake);
       removeEventListener('resize', size);
-      stopLive();
+      stopParallax();
     };
   }
 
   /**
-   * The live layer: keeps the film breathing when the scroll stops.
-   * Warm motes drift through the sunlit air over the clouds (first half),
-   * stars twinkle and a satellite crosses once in orbit (second half), and the
-   * frames follow the pointer by a few pixels. Runs only while the film is on
-   * screen.
+   * The frames follow the pointer by a few pixels (fine pointers only), so the
+   * film still feels alive when the scroll stops. Runs only while the film is
+   * on screen.
    */
-  function mountLive(film: HTMLElement, frames: HTMLCanvasElement, progress: () => number) {
-    const live = film.querySelector<HTMLCanvasElement>('[data-film-live]');
-    const ctx = live?.getContext('2d');
-    if (!live || !ctx) return () => {};
-    const rand = (a: number, b: number) => a + Math.random() * (b - a);
-    const motes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: rand(0.6, 2.4), a: rand(0.12, 0.5), s: rand(0.004, 0.012), w: rand(0, 6.28) }));
-    const stars = Array.from({ length: 190 }, () => ({ x: Math.random(), y: Math.random() * 0.62, r: rand(0.4, 1.3), a: rand(0.25, 0.9), f: rand(0.6, 2.2), w: rand(0, 6.28) }));
-    let w = 0, h = 0, dpr = 1, raf = 0, on = false, last = performance.now();
-    let px = 0, py = 0, tx = 0, ty = 0;
-    const size = () => {
-      dpr = Math.min(2, devicePixelRatio || 1);
-      w = live.width = Math.round(innerWidth * dpr);
-      h = live.height = Math.round(innerHeight * dpr);
-    };
-    const band = (p: number, a: number, b: number) => Math.max(0, Math.min(1, (p - a) / (b - a)));
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      const p = progress();
-      ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'lighter';
-      // Motes: sunlit specks over the cloud sea, fading out during the climb.
-      const mo = 1 - band(p, 0.3, 0.5);
-      if (mo > 0) {
-        for (const m of motes) {
-          m.y -= m.s * dt;
-          m.x += Math.sin(now / 1800 + m.w) * 0.0004;
-          if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
-          const g = ctx.createRadialGradient(m.x * w, m.y * h, 0, m.x * w, m.y * h, m.r * 3 * dpr);
-          g.addColorStop(0, `rgba(255, 214, 170, ${m.a * mo})`);
-          g.addColorStop(1, 'rgba(255, 214, 170, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(m.x * w, m.y * h, m.r * 3 * dpr, 0, 6.283);
-          ctx.fill();
-        }
-      }
-      // Stars and a satellite once in orbit; kept to the sky above the planet.
-      const so = band(p, 0.66, 0.8);
-      if (so > 0) {
-        for (const s of stars) {
-          const tw = 0.6 + 0.4 * Math.sin(now / 1000 * s.f + s.w);
-          const fade = Math.max(0, Math.min(1, (0.62 - s.y) / 0.18));
-          ctx.fillStyle = `rgba(235, 242, 255, ${s.a * tw * fade * so})`;
-          ctx.beginPath();
-          ctx.arc(s.x * w, s.y * h, s.r * dpr, 0, 6.283);
-          ctx.fill();
-        }
-        const t = (now / 16000) % 1;
-        const sx = (-0.05 + t * 1.1) * w;
-        const sy = (0.12 + t * 0.16) * h;
-        const blink = 0.55 + 0.45 * Math.sin(now / 260);
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * blink * so})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 1.3 * dpr, 0, 6.283);
-        ctx.fill();
-      }
-      // Pointer parallax on the frames.
+  function mountParallax(film: HTMLElement, frames: HTMLCanvasElement) {
+    if (!matchMedia('(pointer: fine)').matches) return () => {};
+    let raf = 0, on = false, px = 0, py = 0, tx = 0, ty = 0;
+    const tick = () => {
       px += (tx - px) * 0.06;
       py += (ty - py) * 0.06;
       frames.style.translate = `${px.toFixed(2)}px ${py.toFixed(2)}px`;
       raf = requestAnimationFrame(tick);
     };
-    const start = () => { if (!on) { on = true; last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const start = () => { if (!on) { on = true; raf = requestAnimationFrame(tick); } };
     const halt = () => { on = false; cancelAnimationFrame(raf); };
     const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : halt()));
     io.observe(film);
-    const fine = matchMedia('(pointer: fine)').matches;
     const move = (e: PointerEvent) => {
-      tx = (e.clientX / innerWidth - 0.5) * -18;
-      ty = (e.clientY / innerHeight - 0.5) * -12;
+      tx = (e.clientX / innerWidth - 0.5) * -10;
+      ty = (e.clientY / innerHeight - 0.5) * -7;
     };
-    if (fine) addEventListener('pointermove', move, { passive: true });
-    addEventListener('resize', size);
-    size();
+    addEventListener('pointermove', move, { passive: true });
     return () => {
       halt();
       io.disconnect();
       removeEventListener('pointermove', move);
-      removeEventListener('resize', size);
     };
   }
 
