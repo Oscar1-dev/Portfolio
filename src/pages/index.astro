@@ -5,7 +5,6 @@
 // All wording comes from the former About and Cybersecurity pages unchanged.
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import FilmHero from '../components/FilmHero.astro';
 import DiscHero from '../components/DiscHero.astro';
 import LogoStripe from '../components/LogoStripe.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -42,7 +41,9 @@ const retired = [
   title="Home"
   description="Oscar Senior (Nops): software engineer and cybersecurity practitioner. Latest work: an unofficial, accessibility-led redesign concept of the DISC college website. Founder and developer of KUSH, Chief Security Officer at Velnqo."
 >
-  <FilmHero dir="/media/film/silicon" count={240} focus={[[1, 0.66], [50, 0.64], [86, 0.5]]} />
+  <!-- The page opens on the latest work; the name stays the page's main
+       heading for screen readers and search, without a visible hero. -->
+  <h1 class="sr-only">Oscar Senior</h1>
 
   <DiscHero />
 
