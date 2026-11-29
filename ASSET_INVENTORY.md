@@ -28,13 +28,11 @@ as history.
 | DISC screenshots (web) | `public/images/projects/disc/` | WebP viewport shots, JPEG full-page shots |
 | Velnqo media video | Unknown | To locate (milestone 6) |
 
-## Homepage film "Skyward" (2026-11-28)
+## Homepage film "Silicon City" (2026-11-28, replaces "Skyward")
 
 | Asset | Path | Licence / notes |
 |-------|------|-----------------|
-| Scene, part one (cloud sea) | `media-src/blender/skyward.py` | Original. Procedural cloud volumes, multiple-scattering sky |
-| Cat badge | `media-src/blender/cat.py` (`build_badge`) | Original; the logo outline as a curve with a round rim |
-| Rock scans | `media-src/assets/boulder_01/` | Poly Haven, CC0 |
-| Earth maps | `media-src/assets/earth/8k_earth_{daymap,nightmap,clouds}.jpg`, `8k_earth_specular_map.tif` (git-ignored, 21 MB) | Solar System Scope (solarsystemscope.com/textures), based on NASA imagery, **CC BY 4.0**: the footer credits "Earth textures: Solar System Scope, CC BY 4.0". Downloaded with Oscar's OK, 2026-11-28 |
-| Scene, part two (orbit) | `media-src/blender/skyward_orbit.py` | Original. Earth sphere with the maps above, camera-only atmosphere glow shell |
-| Encoded film | `public/media/film/skyward/` (240 frames, 1280 px, 5.1 MB), `public/media/film/skyward-m/` (720 px, 2.0 MB) | Original renders. Credit live in `SiteFooter.astro`. Old `moors` frames deleted (regenerable from `moors.py`) |
+| Scene, part one (the chip) | `media-src/blender/silicon_chip.py` | Original. Procedural chip package, leads, traces, etched cat mark (outline from `cat.py`), etched labels in Windows fonts Bahnschrift and Consolas (rendered into frames only, fonts not redistributed) |
+| Scene, part two (the city) | `media-src/blender/silicon_city.py` | Original. Procedural die-as-city, trace traffic, bond pads and wires |
+| Encoded film | `public/media/film/silicon/` (240 AVIF frames, 1920 px), `public/media/film/silicon-m/` (960 px) | Original renders. No third-party textures, so no credit is needed |
+| Retired | Skyward (cloud sea and orbit) | Frames deleted; scripts kept in `media-src/blender/skyward*.py`. Earth textures (Solar System Scope, CC BY 4.0) no longer used on the site, so the footer credit was removed |

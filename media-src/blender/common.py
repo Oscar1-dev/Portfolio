@@ -395,3 +395,19 @@ def finish(sc, name, opt, preview_frames=(1,)):
         sc.render.filepath = target
         bpy.ops.render.render(write_still=True)
     print('rendered to', out)
+
+
+def linear_material_keys():
+    """Constant-speed animation for keys inside material node trees (signal
+    pulses). Blender 5 actions are layered: keys live in
+    action.layers[].strips[].channelbags[].fcurves (action.fcurves is gone)."""
+    for m in bpy.data.materials:
+        ad = m.node_tree.animation_data if m.node_tree else None
+        if not (ad and ad.action):
+            continue
+        for layer in ad.action.layers:
+            for strip in layer.strips:
+                for bag in strip.channelbags:
+                    for fc in bag.fcurves:
+                        for k in fc.keyframe_points:
+                            k.interpolation = 'LINEAR'
