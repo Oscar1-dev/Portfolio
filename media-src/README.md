@@ -57,3 +57,7 @@ Rendering is resumable: frames that already exist are skipped. `--frames 1-60` o
 ## How the site plays them
 
 `src/components/SceneMedia.astro` shows the poster first and puts the video over it. `src/scripts/media.ts` loads a video only when its frame is near the viewport, plays it while visible and pauses it otherwise. Videos have no audio track. In Reduced motion nothing autoplays and the poster stays; the play button on each frame still works. No video is driven by scroll position.
+
+## The Art of the Web captures
+
+`aotw/stills.mjs` and `aotw/clips.mjs` drive the live exhibition in headless Chrome (GPU through ANGLE) and capture it. `clips.mjs` replaces the page's clock (`performance.now`, `requestAnimationFrame`, `setTimeout`) with a virtual one stepped 1/60 s per tick, so recordings are rendered at full quality and play at true speed. Outputs are listed in `ASSET_INVENTORY.md`.
