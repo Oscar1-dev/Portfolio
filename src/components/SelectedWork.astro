@@ -15,8 +15,9 @@ const image = (p: CollectionEntry<'projects'>) => p.data.cover ?? p.data.logo ??
 
 <ul class="sw-grid">
     {
-      projects.map((p) => (
-        <li class="sw-item" data-reveal>
+      projects.map((p, i) => (
+        // With an odd number of projects the first spans the row, so the grid never ends on an orphan.
+        <li class:list={['sw-item', { 'sw-wide': i === 0 && projects.length % 2 === 1 }]} data-reveal>
           <a class="sw-card" href={`${base}projects/${p.slug}/`}>
             <span class="sw-frame">
               <img src={assetPath(image(p))} alt="" width="1600" height="1000" loading="lazy" decoding="async" />

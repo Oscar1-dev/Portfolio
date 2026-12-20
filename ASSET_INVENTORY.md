@@ -31,3 +31,13 @@ as history.
 ## Homepage opening (2026-11-29)
 
 No film or 3D: the homepage opens on the DISC latest-work section after the cat boot intro. The Silicon City and Skyward frames and `FilmHero.astro` are deleted (in git history); their Blender scripts stay in `media-src/blender/`. The later real-time PC walkthrough is archived on the local branch `archive/pc-walkthrough`.
+
+## The Art of the Web (2026-12-19)
+
+| Asset | Location | Source |
+|-------|----------|--------|
+| Stills (web) | `public/images/projects/aotw/*.webp` (1600×1000; phone shots 590 wide) | Captured from the exhibition by `node media-src/aotw/stills.mjs URL OUTDIR`, encoded with sharp |
+| Interaction loops | `public/media/aotw/<clip>{,-sm}.{webm,mp4,webp}` (hold, type, glass, threads, stairwell, lasers) | Recorded by `node media-src/aotw/clips.mjs URL OUTDIR`; 1280×800 and 640×400 |
+| Showreel | `public/media/aotw/reel.mp4` + `reel.webp` (75 s, 1280×800, 14 MB, no audio) | Twelve recorded clips joined with short fades |
+| Raw captures | Not kept in the repo (scratch) | Re-create with the two scripts above against the live URL |
+| Live site | `https://the-art-of-the-web.vercel.app/` | Vercel project `the-art-of-the-web`, repo `Oscar1-dev/the-art-of-the-web` (private) |

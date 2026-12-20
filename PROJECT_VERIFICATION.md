@@ -18,3 +18,15 @@ stays on the site. Full audit runs in milestone 4; this records what is known so
 | Journal (`/learning-log/`) | Dated milestones built from each project's own timeline | **Keep**: supports project claims. Footer + command palette. |
 | Quotes (`/quotes/`) | Third-party daily quote (API Ninjas) | Palette only. **Recommend retiring**: not Oscar's work; brief rejects excessive information. Awaiting Oscar's call. |
 | APIs (`/apis/`) | Snapshot of the community Public API Lists catalogue (220 KB JSON) | Palette only. **Recommend retiring**: not Oscar's work. Awaiting Oscar's call. |
+
+## The Art of the Web (2026-12-19)
+
+| Claim | Evidence |
+|-------|----------|
+| 27 works, about 8 minutes | `ROOMS` in `lab/show/rooms/index.js`: 27 entries, `secs` sum to 487 |
+| 165 fps at 1920×1200, RTX 4070 SUPER | `__show.fps` read in headless Chrome (ANGLE D3D11) during capture |
+| 1.2 MB in total | Size of the built `dist/` (font 644 KB) |
+| About 5,600 lines of JS and GLSL | `wc -l` over `lab/show/*.js`, `rooms/*.js`, `rooms/mirror/*.js`: 5,599 |
+| 10 transitions | Distinct values in `MOVE` / `MOVES` in `rooms/index.js` |
+| Sound synthesised, off by default | `lab/show/sound.js` header; no audio files in the build |
+| Not tested in Safari, Firefox or on real iPhones | Stated on the case study |

@@ -36,6 +36,20 @@ const projects = defineCollection({
         })
       )
       .optional(),
+    /**
+     * Captured media for the case study, shown under the cover: a showreel
+     * (public/media/<reel>.mp4 + .webp poster), interaction loops played by
+     * SceneMedia (public/media/<name>.{webp,webm,mp4} and -sm copies), and
+     * stills, wide and phone-sized.
+     */
+    showcase: z
+      .object({
+        reel: z.object({ name: z.string(), title: z.string() }).optional(),
+        loops: z.array(z.object({ name: z.string(), title: z.string(), caption: z.string(), alt: z.string() })).optional(),
+        stills: z.array(z.object({ src: z.string(), alt: z.string(), caption: z.string() })).optional(),
+        phone: z.array(z.object({ src: z.string(), alt: z.string() })).optional(),
+      })
+      .optional(),
     metrics: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
     recognition: z.array(z.string()).optional(),
   }),

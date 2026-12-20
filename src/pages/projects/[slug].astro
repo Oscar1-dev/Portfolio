@@ -5,6 +5,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import FlowDiagram from '../../components/FlowDiagram.astro';
 import ProjectLinks from '../../components/ProjectLinks.astro';
+import SceneMedia from '../../components/SceneMedia.astro';
 import { assetPath } from '../../data/asset-path';
 import { byOrder } from '../../data/links';
 
@@ -21,6 +22,7 @@ const { data } = project;
 const { Content } = await render(project);
 const base = import.meta.env.BASE_URL;
 const image = data.cover ?? data.logo;
+const show = data.showcase;
 const humanise = (key: string) => key.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 ---
 
@@ -52,6 +54,53 @@ const humanise = (key: string) => key.replace(/_/g, ' ').replace(/^\w/, (c) => c
           <img src={assetPath(image)} alt={`${data.title}: screenshot`} width="1600" height="1000" decoding="async" />
           </span>
         </figure>
+      ) : null
+    }
+
+    {
+      show ? (
+        <section class="wrap case-block showcase" aria-labelledby="showcase-title">
+          <p class="sec-index" id="showcase-title">In use</p>
+          {show.reel ? (
+            <figure class="case-reel" data-reveal>
+              <span class="case-reel-frame">
+                <span class="case-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+                <video controls playsinline preload="none" poster={assetPath(`/media/${show.reel.name}.webp`)} width="1280" height="800">
+                  <source src={assetPath(`/media/${show.reel.name}.mp4`)} type="video/mp4" />
+                </video>
+              </span>
+              <figcaption class="meta">{show.reel.title}</figcaption>
+            </figure>
+          ) : null}
+          {show.loops ? (
+            <div class="loops">
+              {show.loops.map((l, i) => (
+                <SceneMedia name={l.name} title={l.title} alt={l.alt} fig={String(i + 1).padStart(2, '0')} caption={l.caption} ratio="16 / 10" />
+              ))}
+            </div>
+          ) : null}
+          {show.stills ? (
+            <ul class="stills">
+              {show.stills.map((s) => (
+                <li data-reveal>
+                  <figure>
+                    <img src={assetPath(s.src)} alt={s.alt} width="1600" height="1000" loading="lazy" decoding="async" />
+                    <figcaption>{s.caption}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {show.phone ? (
+            <ul class="phones" aria-label="On a phone">
+              {show.phone.map((s) => (
+                <li data-reveal>
+                  <img src={assetPath(s.src)} alt={s.alt} width="590" height="1279" loading="lazy" decoding="async" />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
       ) : null
     }
 
@@ -246,6 +295,75 @@ const humanise = (key: string) => key.replace(/_/g, ' ').replace(/^\w/, (c) => c
   .case-block {
     padding-block: clamp(1.8rem, 3.5vw, 2.8rem);
   }
+  /* Captured media: the reel sits in the same window frame as the cover. */
+  .showcase {
+    display: grid;
+    gap: clamp(18px, 2.5vw, 28px);
+  }
+  .showcase .sec-index {
+    margin: 0;
+  }
+  .case-reel {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .case-reel-frame {
+    display: block;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #15161a;
+    box-shadow: 0 0 0 1px var(--line-2), var(--shadow-deep);
+  }
+  .case-reel video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    background: #000;
+  }
+  .loops {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+  }
+  .stills,
+  .phones {
+    display: grid;
+    gap: clamp(12px, 1.6vw, 18px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .phones {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 920px;
+  }
+  .stills figure {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .stills img,
+  .phones img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-s);
+    box-shadow: 0 0 0 1px rgb(var(--fg-rgb) / 0.1);
+  }
+  .stills figcaption {
+    font-size: 0.86rem;
+    color: var(--text-3);
+  }
+  @media (max-width: 560px) {
+    .loops {
+      grid-template-columns: 1fr;
+    }
+  }
   .blueprint-panel {
     padding-inline: 0;
   }
@@ -368,6 +486,12 @@ const humanise = (key: string) => key.replace(/_/g, ' ').replace(/^\w/, (c) => c
     .case-intro,
     .case-grid {
       grid-template-columns: 1fr;
+    }
+    .stills {
+      grid-template-columns: 1fr 1fr;
+    }
+    .phones {
+      grid-template-columns: 1fr 1fr;
     }
     .stack-row,
     .timeline li {
